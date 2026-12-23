@@ -1,0 +1,13 @@
+{
+  "name": "superhabits",
+  "description": "Claude Code skills that check quotes against sources, config rules for conflicts, and skills before you install them.",
+  "owner": {
+    "name": "Oleg Mashkarin"
+  },
+  "plugins": [
+    {
+      "name": "superhabits",
+      "source": "./"
+    }
+  ]
+}

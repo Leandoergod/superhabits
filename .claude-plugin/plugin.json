@@ -1,0 +1,20 @@
+{
+  "name": "superhabits",
+  "displayName": "superhabits",
+  "version": "0.1.0",
+  "description": "Claude Code skills that check quotes against sources, config rules for conflicts, and skills before you install them.",
+  "author": {
+    "name": "Oleg Mashkarin",
+    "url": "https://github.com/Leandoergod"
+  },
+  "homepage": "https://github.com/Leandoergod/superhabits",
+  "repository": "https://github.com/Leandoergod/superhabits",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "skills",
+    "fact-checking",
+    "configuration",
+    "security"
+  ]
+}

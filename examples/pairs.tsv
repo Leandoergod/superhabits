@@ -1,0 +1,3 @@
+# URL<TAB>quote, one pair per line. Expected: VERBATIM, then NOT FOUND; exit code 1.
+https://example.com/	Example Domain
+https://example.com/	Example Kingdom
