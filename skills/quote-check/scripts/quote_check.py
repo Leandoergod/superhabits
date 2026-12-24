@@ -138,8 +138,8 @@ def fetch(url, timeout=TIMEOUT):
     replaces exactly this function. An HTTP status other than 2xx (404 included) is NOT a network
     failure: the code is returned to the caller and classified there.
     """
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             status = getattr(resp, "status", None) or resp.getcode()
             ctype = (resp.headers.get("Content-Type") or "") if resp.headers else ""
@@ -154,6 +154,8 @@ def fetch(url, timeout=TIMEOUT):
         return e.code, ctype, raw
     except Exception as e:                       # URLError, socket.timeout, ssl, DNS...
         raise FetchError("%s: %s" % (type(e).__name__, e))
+    if status is None:                           # file:, data: and the like answer without a status
+        raise FetchError("no HTTP status: only http and https addresses can be checked")
     return status, ctype, raw
 
 
@@ -217,6 +219,9 @@ def check_pair(url, quote, outdir=None, index=1, timeout=TIMEOUT, context=60):
     """Check one pair. Returns a dict: verdict, code, note, ratio, fragment, files."""
     res = {"index": index, "url": url, "quote": quote, "ratio": None,
            "fragment": "", "files": [], "truncated": False}
+    if not quote.strip():                        # an empty string is "in" any page
+        res.update(verdict="ERR", code=EXIT_ERR, note="the quote is empty: nothing to check")
+        return res
     try:
         status, ctype, raw = fetch(url, timeout=timeout)
     except FetchError as e:

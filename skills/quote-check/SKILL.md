@@ -22,12 +22,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/quote-check/scripts/quote_check.py" -u "<U
 - `-o <folder>` saves the page and the searched text as proof of what was fetched.
 - `--help` prints the full reference.
 
-Every address must start with `http://` or `https://`. One address without it stops the whole run with a
-Python error and exit code 1. That is not a `NOT FOUND`: no quote of that run was checked, so correct the
-address and run it again.
-
-Pass the quote exactly as it will stand in the document. Do not shorten it to the part that matches,
-and never pass an empty quote: it is contained in any page and comes back as `VERBATIM`.
+Pass the quote exactly as it will stand in the document. Do not shorten it to the part that matches.
+An empty quote, or an address that does not start with `http://` or `https://`, comes back as `ERR`.
 
 ## Verdicts and exit codes
 

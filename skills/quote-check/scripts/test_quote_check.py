@@ -428,6 +428,23 @@ try:
         got = attempt(real_fetch, "https://ex.test/x")
         check("12.4 a timeout becomes FetchError with the reason",
               got == "raised FetchError: TimeoutError: timed out", "got %r" % (got,))
+        got = attempt(real_fetch, "ex.test/x")
+        check("12.5 an address without a scheme becomes FetchError, not a crash",
+              str(got).startswith("raised FetchError: ValueError"), "got %r" % (got,))
+
+        class NoStatus(FakeResponse):
+            status = None
+
+            def getcode(self):
+                return None
+
+        qc.urllib.request.urlopen = opener(NoStatus(b"x"))
+        got = attempt(real_fetch, "file:///x")
+        check("12.6 an answer without an HTTP status becomes FetchError",
+              got == "raised FetchError: no HTTP status: only http and https addresses can be checked",
+              "got %r" % (got,))
+        blank = [qc.check_pair("https://ex.test/verbatim", q)["verdict"] for q in ("", "  ")]
+        check("12.7 an empty quote is not checked -> ERR", blank == ["ERR", "ERR"], "got %r" % (blank,))
     finally:
         qc.urllib.request.urlopen = real_urlopen
 

@@ -214,5 +214,8 @@
    "replace": "  NORMALIZED   1     matches only"},
   {"name": "process-exit-code-lost",
    "anchor": "    sys.exit(main(sys.argv[1:]))\n",
-   "replace": "    main(sys.argv[1:])\n"}
+   "replace": "    main(sys.argv[1:])\n"},
+  {"name": "bad-address-crashes", "anchor": "    try:\n        req = urllib.request.Request(url, headers={\"User-Agent\": UA})\n", "replace": "    req = urllib.request.Request(url, headers={\"User-Agent\": UA})\n    try:\n"},
+  {"name": "missing-status-accepted", "anchor": "    if status is None:", "replace": "    if False:"},
+  {"name": "empty-quote-accepted", "anchor": "    if not quote.strip():", "replace": "    if False:"}
 ]
