@@ -291,12 +291,25 @@ try:
     check("7.3 the file of pairs is missing -> exit 3", rc_nf == 3,
           "rc=%s out=%r" % (rc_nf, out_nf))
 
+    # A good pair next to the broken line: without it a skipped line leaves no pairs, and that is exit 3 too.
+    half = os.path.join(tmp, "half.tsv")
+    with open(half, "w", encoding="utf-8") as fh:
+        fh.write("https://ex.test/verbatim\t%s\n" % Q_VERBATIM)
+        fh.write("https://ex.test/verbatim without a tab\n")
+    rc_hf, out_hf = run(["--from-file", half])
+    check("7.4 a broken line next to a good pair is named, not skipped -> exit 3",
+          rc_hf == 3 and "line 2: no tab" in out_hf, "rc=%s out=%r" % (rc_hf, out_hf))
+
     # ------------------------------------------------------------- 8. INPUT
     rc_u, out_u = run(["-u", "https://ex.test/verbatim"])
     check("8.1 -u without -q -> exit 3, not a crash", rc_u == 3 and "pairs" in out_u,
           "rc=%s out=%r" % (rc_u, out_u))
+    # One -q for two -u: pairing by position alone would drop the second URL and report a clean 0.
+    rc_m, out_m = run(["-u", "https://ex.test/verbatim", "-u", "https://ex.test/distorted", "-q", Q_VERBATIM])
+    check("8.2 two -u and one -q -> exit 3, the extra URL is not dropped",
+          rc_m == 3 and "got 2 URL(s) and 1 quote(s)" in out_m, "rc=%s out=%r" % (rc_m, out_m))
     rc_e, out_e = run([])
-    check("8.2 no arguments -> exit 3", rc_e == 3 and "no pairs" in out_e,
+    check("8.3 no arguments -> exit 3", rc_e == 3 and "no pairs" in out_e,
           "rc=%s out=%r" % (rc_e, out_e))
 
     # ------------------------------- 9. THE CAP OF THE "CLOSEST FRAGMENT" WINDOW

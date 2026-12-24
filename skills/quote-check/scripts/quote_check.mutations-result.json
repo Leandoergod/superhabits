@@ -1,0 +1,856 @@
+{
+  "schema": "mutate-check/2",
+  "generated_utc": "2026-12-24T12:34:03+00:00",
+  "script": "quote_check.py",
+  "battery": "test_quote_check.py",
+  "mutations_file": "quote_check.mutations.json",
+  "only": null,
+  "timeout": 120,
+  "baseline_ok": true,
+  "baseline_rc": 0,
+  "baseline_note": null,
+  "baseline_speaks": true,
+  "verdict_code": 0,
+  "outcomes_vocabulary": [
+    "COVERED",
+    "HOLE",
+    "NOT COUNTED (crash)",
+    "NOT COUNTED (no start)",
+    "SKIPPED (anchor)"
+  ],
+  "counts": {
+    "COVERED": 75,
+    "NOT COUNTED (crash)": 0,
+    "NOT COUNTED (no start)": 0,
+    "HOLE": 0,
+    "SKIPPED (anchor)": 0
+  },
+  "rows": [
+    {
+      "name": "verbatim-always-true",
+      "outcome": "COVERED",
+      "cases": [
+        "2.1 a distorted quote -> NOT FOUND, exit 1",
+        "2.2 DISCRIMINATOR: the verbatim and the distorted page give DIFFERENT codes",
+        "2.3 NOT FOUND prints the closest fragment",
+        "3.1 only typography differs -> NORMALIZED, exit 2",
+        "3.2 NORMALIZED did not degrade into VERBATIM",
+        "3.3 normalization does NOT swallow everything: another word -> NOT FOUND, exit 1",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.8 e2e: ERR(3) + NOT FOUND(1) -> aggregate 1",
+        "5.10 e2e: VERBATIM(0) + NORMALIZED(2) -> aggregate 2",
+        "7.1 --from-file: 2 pairs, aggregate 1 (VERBATIM + NOT FOUND)",
+        "9.4 a big page without the quote -> NOT FOUND(1), and the output SAYS it was truncated",
+        "10.2 discriminator: a quote that is not on the cp1251 page -> exit 1",
+        "10.3 capital yo against ye -> NORMALIZED, exit 2",
+        "10.4 small yo against ye -> NORMALIZED, exit 2",
+        "10.5 ye in the quote against yo on the page -> NORMALIZED, exit 2",
+        "10.6 another case is another quote -> NOT FOUND, exit 1",
+        "TOTAL: 65/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "verbatim-branch-removed",
+      "outcome": "COVERED",
+      "cases": [
+        "1.1 a word-for-word quote -> VERBATIM, exit 0",
+        "1.2 the last line names the aggregate code",
+        "4.2 DISCRIMINATOR 404: the same bytes gave 0 with status 200 and give 3 with 404",
+        "6.1 -o saves <N>.html and <N>.txt",
+        "9.6 the cap does NOT change the verdict: a quote OUTSIDE the window is still VERBATIM",
+        "10.1 a cp1251 page -> VERBATIM, exit 0",
+        "10.7 the eight HTML entities are decoded -> VERBATIM, exit 0",
+        "11.2 any 2xx status is a fetched page",
+        "11.3 text/plain can be searched",
+        "11.5 no Content-Type: HTML is recognised by its content",
+        "TOTAL: 71/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "verbatim-searches-normalized-text",
+      "outcome": "COVERED",
+      "cases": [
+        "3.1 only typography differs -> NORMALIZED, exit 2",
+        "3.2 NORMALIZED did not degrade into VERBATIM",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.10 e2e: VERBATIM(0) + NORMALIZED(2) -> aggregate 2",
+        "10.3 capital yo against ye -> NORMALIZED, exit 2",
+        "10.4 small yo against ye -> NORMALIZED, exit 2",
+        "10.5 ye in the quote against yo on the page -> NORMALIZED, exit 2",
+        "TOTAL: 74/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "verbatim-searches-raw-html",
+      "outcome": "COVERED",
+      "cases": [
+        "10.7 the eight HTML entities are decoded -> VERBATIM, exit 0",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "verbatim-searches-only-the-window",
+      "outcome": "COVERED",
+      "cases": [
+        "9.6 the cap does NOT change the verdict: a quote OUTSIDE the window is still VERBATIM",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "normalized-branch-removed",
+      "outcome": "COVERED",
+      "cases": [
+        "3.1 only typography differs -> NORMALIZED, exit 2",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.10 e2e: VERBATIM(0) + NORMALIZED(2) -> aggregate 2",
+        "10.3 capital yo against ye -> NORMALIZED, exit 2",
+        "10.4 small yo against ye -> NORMALIZED, exit 2",
+        "10.5 ye in the quote against yo on the page -> NORMALIZED, exit 2",
+        "TOTAL: 75/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "normalized-always-true",
+      "outcome": "COVERED",
+      "cases": [
+        "2.1 a distorted quote -> NOT FOUND, exit 1",
+        "2.3 NOT FOUND prints the closest fragment",
+        "3.3 normalization does NOT swallow everything: another word -> NOT FOUND, exit 1",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.8 e2e: ERR(3) + NOT FOUND(1) -> aggregate 1",
+        "7.1 --from-file: 2 pairs, aggregate 1 (VERBATIM + NOT FOUND)",
+        "9.4 a big page without the quote -> NOT FOUND(1), and the output SAYS it was truncated",
+        "10.2 discriminator: a quote that is not on the cp1251 page -> exit 1",
+        "10.6 another case is another quote -> NOT FOUND, exit 1",
+        "TOTAL: 72/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "normalized-only-quote-side",
+      "outcome": "COVERED",
+      "cases": [
+        "3.1 only typography differs -> NORMALIZED, exit 2",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.10 e2e: VERBATIM(0) + NORMALIZED(2) -> aggregate 2",
+        "10.5 ye in the quote against yo on the page -> NORMALIZED, exit 2",
+        "TOTAL: 77/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "normalized-only-page-side",
+      "outcome": "COVERED",
+      "cases": [
+        "3.1 only typography differs -> NORMALIZED, exit 2",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.10 e2e: VERBATIM(0) + NORMALIZED(2) -> aggregate 2",
+        "10.3 capital yo against ye -> NORMALIZED, exit 2",
+        "10.4 small yo against ye -> NORMALIZED, exit 2",
+        "TOTAL: 76/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "normalize-ignores-case",
+      "outcome": "COVERED",
+      "cases": [
+        "10.6 another case is another quote -> NOT FOUND, exit 1",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "normalize-drops-the-map",
+      "outcome": "COVERED",
+      "cases": [
+        "0.4 the typography page matches AFTER normalization",
+        "3.1 only typography differs -> NORMALIZED, exit 2",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.10 e2e: VERBATIM(0) + NORMALIZED(2) -> aggregate 2",
+        "10.3 capital yo against ye -> NORMALIZED, exit 2",
+        "10.4 small yo against ye -> NORMALIZED, exit 2",
+        "10.5 ye in the quote against yo on the page -> NORMALIZED, exit 2",
+        "10.9 every double quotation mark becomes the straight one",
+        "10.10 every single quotation mark becomes the apostrophe",
+        "10.11 every dash becomes the hyphen",
+        "TOTAL: 71/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "normalize-keeps-only-spaces",
+      "outcome": "COVERED",
+      "cases": [
+        "2.1 a distorted quote -> NOT FOUND, exit 1",
+        "2.3 NOT FOUND prints the closest fragment",
+        "3.3 normalization does NOT swallow everything: another word -> NOT FOUND, exit 1",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.8 e2e: ERR(3) + NOT FOUND(1) -> aggregate 1",
+        "7.1 --from-file: 2 pairs, aggregate 1 (VERBATIM + NOT FOUND)",
+        "9.4 a big page without the quote -> NOT FOUND(1), and the output SAYS it was truncated",
+        "10.2 discriminator: a quote that is not on the cp1251 page -> exit 1",
+        "10.6 another case is another quote -> NOT FOUND, exit 1",
+        "10.9 every double quotation mark becomes the straight one",
+        "10.10 every single quotation mark becomes the apostrophe",
+        "10.11 every dash becomes the hyphen",
+        "TOTAL: 69/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "normalize-capital-yo-lost",
+      "outcome": "COVERED",
+      "cases": [
+        "10.3 capital yo against ye -> NORMALIZED, exit 2",
+        "10.5 ye in the quote against yo on the page -> NORMALIZED, exit 2",
+        "TOTAL: 79/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "normalize-small-yo-lost",
+      "outcome": "COVERED",
+      "cases": [
+        "0.4 the typography page matches AFTER normalization",
+        "3.1 only typography differs -> NORMALIZED, exit 2",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.10 e2e: VERBATIM(0) + NORMALIZED(2) -> aggregate 2",
+        "10.4 small yo against ye -> NORMALIZED, exit 2",
+        "10.5 ye in the quote against yo on the page -> NORMALIZED, exit 2",
+        "TOTAL: 75/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "normalize-double-quotes-lost",
+      "outcome": "COVERED",
+      "cases": [
+        "0.4 the typography page matches AFTER normalization",
+        "3.1 only typography differs -> NORMALIZED, exit 2",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.10 e2e: VERBATIM(0) + NORMALIZED(2) -> aggregate 2",
+        "10.9 every double quotation mark becomes the straight one",
+        "TOTAL: 76/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "normalize-single-quotes-lost",
+      "outcome": "COVERED",
+      "cases": [
+        "10.10 every single quotation mark becomes the apostrophe",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "normalize-dashes-lost",
+      "outcome": "COVERED",
+      "cases": [
+        "0.4 the typography page matches AFTER normalization",
+        "3.1 only typography differs -> NORMALIZED, exit 2",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.10 e2e: VERBATIM(0) + NORMALIZED(2) -> aggregate 2",
+        "10.11 every dash becomes the hyphen",
+        "TOTAL: 76/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "status-check-removed",
+      "outcome": "COVERED",
+      "cases": [
+        "4.1 HTTP 404 -> ERR, exit 3 (not 0 and not 1)",
+        "4.2 DISCRIMINATOR 404: the same bytes gave 0 with status 200 and give 3 with 404",
+        "5.9 e2e: VERBATIM(0) + ERR(3) -> aggregate 3",
+        "11.1 HTTP 302 that was not followed -> exit 3",
+        "TOTAL: 77/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "status-check-lets-3xx-through",
+      "outcome": "COVERED",
+      "cases": [
+        "11.1 HTTP 302 that was not followed -> exit 3",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "status-check-only-200",
+      "outcome": "COVERED",
+      "cases": [
+        "11.2 any 2xx status is a fetched page",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "http-error-reported-as-not-found",
+      "outcome": "COVERED",
+      "cases": [
+        "4.1 HTTP 404 -> ERR, exit 3 (not 0 and not 1)",
+        "4.2 DISCRIMINATOR 404: the same bytes gave 0 with status 200 and give 3 with 404",
+        "5.9 e2e: VERBATIM(0) + ERR(3) -> aggregate 3",
+        "11.1 HTTP 302 that was not followed -> exit 3",
+        "TOTAL: 77/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "network-failure-reported-as-not-found",
+      "outcome": "COVERED",
+      "cases": [
+        "4.3 a network failure -> ERR, exit 3",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "unsupported-check-removed",
+      "outcome": "COVERED",
+      "cases": [
+        "4.4 a PDF -> UNSUPPORTED, exit 3 (although the quote IS in its bytes)",
+        "4.5 a PDF served as text/html -> UNSUPPORTED, exit 3 (magic bytes outrank the header)",
+        "11.4 a declared non-text type -> UNSUPPORTED, exit 3",
+        "TOTAL: 78/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "pdf-magic-bytes-ignored",
+      "outcome": "COVERED",
+      "cases": [
+        "4.5 a PDF served as text/html -> UNSUPPORTED, exit 3 (magic bytes outrank the header)",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "plain-text-rejected",
+      "outcome": "COVERED",
+      "cases": [
+        "11.3 text/plain can be searched",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "declared-type-ignored",
+      "outcome": "COVERED",
+      "cases": [
+        "11.4 a declared non-text type -> UNSUPPORTED, exit 3",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "sniffing-always-false",
+      "outcome": "COVERED",
+      "cases": [
+        "11.5 no Content-Type: HTML is recognised by its content",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "sniffing-always-true",
+      "outcome": "COVERED",
+      "cases": [
+        "11.6 no Content-Type and no HTML inside -> not HTML",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "decode-always-utf8",
+      "outcome": "COVERED",
+      "cases": [
+        "10.1 a cp1251 page -> VERBATIM, exit 0",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "decode-always-cp1251",
+      "outcome": "COVERED",
+      "cases": [
+        "0.1 the verbatim page really contains the quote word for word",
+        "0.4 the typography page matches AFTER normalization",
+        "1.1 a word-for-word quote -> VERBATIM, exit 0",
+        "1.2 the last line names the aggregate code",
+        "2.2 DISCRIMINATOR: the verbatim and the distorted page give DIFFERENT codes",
+        "2.3 NOT FOUND prints the closest fragment",
+        "3.1 only typography differs -> NORMALIZED, exit 2",
+        "4.2 DISCRIMINATOR 404: the same bytes gave 0 with status 200 and give 3 with 404",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.9 e2e: VERBATIM(0) + ERR(3) -> aggregate 3",
+        "5.10 e2e: VERBATIM(0) + NORMALIZED(2) -> aggregate 2",
+        "6.1 -o saves <N>.html and <N>.txt",
+        "6.2 the saved .txt is EXACTLY the searched text (no tags, with the quote)",
+        "9.6 the cap does NOT change the verdict: a quote OUTSIDE the window is still VERBATIM",
+        "10.3 capital yo against ye -> NORMALIZED, exit 2",
+        "10.4 small yo against ye -> NORMALIZED, exit 2",
+        "10.5 ye in the quote against yo on the page -> NORMALIZED, exit 2",
+        "10.7 the eight HTML entities are decoded -> VERBATIM, exit 0",
+        "11.2 any 2xx status is a fetched page",
+        "11.3 text/plain can be searched",
+        "11.5 no Content-Type: HTML is recognised by its content",
+        "TOTAL: 60/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "strip-script-kept",
+      "outcome": "COVERED",
+      "cases": [
+        "0.5 <script> is cut out (its text did not reach the search)",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "strip-style-kept",
+      "outcome": "COVERED",
+      "cases": [
+        "10.8 <style> and <noscript> are cut out",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "strip-noscript-kept",
+      "outcome": "COVERED",
+      "cases": [
+        "10.8 <style> and <noscript> are cut out",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "strip-tags-kept",
+      "outcome": "COVERED",
+      "cases": [
+        "6.2 the saved .txt is EXACTLY the searched text (no tags, with the quote)",
+        "10.12 line breaks and runs of spaces in the page collapse into one space",
+        "TOTAL: 79/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "strip-entities-kept",
+      "outcome": "COVERED",
+      "cases": [
+        "10.7 the eight HTML entities are decoded -> VERBATIM, exit 0",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "strip-number-sign-entity-lost",
+      "outcome": "COVERED",
+      "cases": [
+        "10.7 the eight HTML entities are decoded -> VERBATIM, exit 0",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "strip-spaces-not-collapsed",
+      "outcome": "COVERED",
+      "cases": [
+        "10.12 line breaks and runs of spaces in the page collapse into one space",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "severity-natural-order",
+      "outcome": "COVERED",
+      "cases": [
+        "5.2 unit: aggregate([2,1]) = 1 (NOT 2)",
+        "5.3 unit: aggregate([3,1]) = 1 (not found is heavier than not checked)",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.8 e2e: ERR(3) + NOT FOUND(1) -> aggregate 1",
+        "TOTAL: 77/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "severity-not-checked-below-normalized",
+      "outcome": "COVERED",
+      "cases": [
+        "5.11 unit: aggregate([2,3]) = 3 (not checked is heavier than any match)",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "exit-codes-swapped",
+      "outcome": "COVERED",
+      "cases": [
+        "2.1 a distorted quote -> NOT FOUND, exit 1",
+        "3.1 only typography differs -> NORMALIZED, exit 2",
+        "3.3 normalization does NOT swallow everything: another word -> NOT FOUND, exit 1",
+        "5.2 unit: aggregate([2,1]) = 1 (NOT 2)",
+        "5.3 unit: aggregate([3,1]) = 1 (not found is heavier than not checked)",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.8 e2e: ERR(3) + NOT FOUND(1) -> aggregate 1",
+        "5.10 e2e: VERBATIM(0) + NORMALIZED(2) -> aggregate 2",
+        "5.11 unit: aggregate([2,3]) = 3 (not checked is heavier than any match)",
+        "7.1 --from-file: 2 pairs, aggregate 1 (VERBATIM + NOT FOUND)",
+        "9.4 a big page without the quote -> NOT FOUND(1), and the output SAYS it was truncated",
+        "10.2 discriminator: a quote that is not on the cp1251 page -> exit 1",
+        "10.3 capital yo against ye -> NORMALIZED, exit 2",
+        "10.4 small yo against ye -> NORMALIZED, exit 2",
+        "10.5 ye in the quote against yo on the page -> NORMALIZED, exit 2",
+        "10.6 another case is another quote -> NOT FOUND, exit 1",
+        "TOTAL: 65/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "aggregate-takes-the-best",
+      "outcome": "COVERED",
+      "cases": [
+        "5.1 unit: aggregate([0,2]) = 2",
+        "5.2 unit: aggregate([2,1]) = 1 (NOT 2)",
+        "5.3 unit: aggregate([3,1]) = 1 (not found is heavier than not checked)",
+        "5.4 unit: aggregate([0,3]) = 3",
+        "5.7 e2e: NORMALIZED(2) + NOT FOUND(1) -> aggregate 1",
+        "5.8 e2e: ERR(3) + NOT FOUND(1) -> aggregate 1",
+        "5.9 e2e: VERBATIM(0) + ERR(3) -> aggregate 3",
+        "5.10 e2e: VERBATIM(0) + NORMALIZED(2) -> aggregate 2",
+        "5.11 unit: aggregate([2,3]) = 3 (not checked is heavier than any match)",
+        "5.12 unit: a code outside the scale is not a success",
+        "7.1 --from-file: 2 pairs, aggregate 1 (VERBATIM + NOT FOUND)",
+        "TOTAL: 70/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "aggregate-empty-is-success",
+      "outcome": "COVERED",
+      "cases": [
+        "5.6 unit: aggregate([]) = 3 (nothing to check = not checked)",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "aggregate-unknown-code-is-success",
+      "outcome": "COVERED",
+      "cases": [
+        "5.12 unit: a code outside the scale is not a success",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "cap-removed",
+      "outcome": "COVERED",
+      "cases": [
+        "9.1 scan_window cuts a long text to the cap and reports the cut",
+        "9.4 a big page without the quote -> NOT FOUND(1), and the output SAYS it was truncated",
+        "9.7 a capped run over a 1.1 MB page takes less than 5 s",
+        "TOTAL: 78/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "cap-zero-not-off",
+      "outcome": "COVERED",
+      "cases": [
+        "9.3 cap 0 = switched off (no cut)",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "cap-cut-not-reported",
+      "outcome": "COVERED",
+      "cases": [
+        "9.1 scan_window cuts a long text to the cap and reports the cut",
+        "9.4 a big page without the quote -> NOT FOUND(1), and the output SAYS it was truncated",
+        "TOTAL: 79/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "cap-counts-bytes",
+      "outcome": "COVERED",
+      "cases": [
+        "9.9 the cap counts characters, not bytes",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "cap-note-removed",
+      "outcome": "COVERED",
+      "cases": [
+        "9.4 a big page without the quote -> NOT FOUND(1), and the output SAYS it was truncated",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "cap-environment-ignored",
+      "outcome": "COVERED",
+      "cases": [
+        "9.8 the cap is read from the environment, the default is 200",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "cap-default-changed",
+      "outcome": "COVERED",
+      "cases": [
+        "9.8 the cap is read from the environment, the default is 200",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "closest-takes-the-first",
+      "outcome": "COVERED",
+      "cases": [
+        "2.3 NOT FOUND prints the closest fragment",
+        "11.8 the closest fragment is the best match with the context on both sides",
+        "TOTAL: 79/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "closest-context-lost",
+      "outcome": "COVERED",
+      "cases": [
+        "11.8 the closest fragment is the best match with the context on both sides",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "closest-empty-not-guarded",
+      "outcome": "COVERED",
+      "cases": [
+        "11.7 an empty quote or an empty page has no closest fragment",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "closest-not-printed",
+      "outcome": "COVERED",
+      "cases": [
+        "2.3 NOT FOUND prints the closest fragment",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "save-txt-gets-html",
+      "outcome": "COVERED",
+      "cases": [
+        "6.2 the saved .txt is EXACTLY the searched text (no tags, with the quote)",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "save-html-gets-text",
+      "outcome": "COVERED",
+      "cases": [
+        "6.4 the saved .html is the page as fetched, tags and script included",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "save-branch-removed",
+      "outcome": "COVERED",
+      "cases": [
+        "6.1 -o saves <N>.html and <N>.txt",
+        "6.2 the saved .txt is EXACTLY the searched text (no tags, with the quote)",
+        "6.4 the saved .html is the page as fetched, tags and script included",
+        "6.5 the output names both saved files",
+        "TOTAL: 77/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "save-files-not-named",
+      "outcome": "COVERED",
+      "cases": [
+        "6.5 the output names both saved files",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "pairs-comments-not-skipped",
+      "outcome": "COVERED",
+      "cases": [
+        "7.1 --from-file: 2 pairs, aggregate 1 (VERBATIM + NOT FOUND)",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "pairs-empty-lines-not-skipped",
+      "outcome": "COVERED",
+      "cases": [
+        "7.1 --from-file: 2 pairs, aggregate 1 (VERBATIM + NOT FOUND)",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "pairs-line-without-tab-skipped",
+      "outcome": "COVERED",
+      "cases": [
+        "7.4 a broken line next to a good pair is named, not skipped -> exit 3",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "pairs-file-error-exits-2",
+      "outcome": "COVERED",
+      "cases": [
+        "7.2 a broken tsv -> exit 3 (\"not checked\"), not 2",
+        "7.3 the file of pairs is missing -> exit 3",
+        "7.4 a broken line next to a good pair is named, not skipped -> exit 3",
+        "TOTAL: 78/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "pairs-file-missing-not-caught",
+      "outcome": "COVERED",
+      "cases": [
+        "7.3 the file of pairs is missing -> exit 3",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "input-unpaired-not-checked",
+      "outcome": "COVERED",
+      "cases": [
+        "8.2 two -u and one -q -> exit 3, the extra URL is not dropped",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "input-no-pairs-not-checked",
+      "outcome": "COVERED",
+      "cases": [
+        "8.3 no arguments -> exit 3",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "fetch-http-error-raised",
+      "outcome": "COVERED",
+      "cases": [
+        "12.3 an HTTP error is returned with its code, not raised",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "fetch-timeout-not-passed",
+      "outcome": "COVERED",
+      "cases": [
+        "12.2 fetch passes the timeout and a browser User-Agent",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "fetch-user-agent-lost",
+      "outcome": "COVERED",
+      "cases": [
+        "12.2 fetch passes the timeout and a browser User-Agent",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "fetch-failure-reads-as-empty-page",
+      "outcome": "COVERED",
+      "cases": [
+        "12.4 a timeout becomes FetchError with the reason",
+        "12.5 an address without a scheme becomes FetchError, not a crash",
+        "TOTAL: 79/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "help-table-removed",
+      "outcome": "COVERED",
+      "cases": [
+        "13.1 --help prints the five verdicts with their codes",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "help-code-wrong",
+      "outcome": "COVERED",
+      "cases": [
+        "13.1 --help prints the five verdicts with their codes",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "process-exit-code-lost",
+      "outcome": "COVERED",
+      "cases": [
+        "14.1 the process exit code is the code of main()",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "bad-address-crashes",
+      "outcome": "COVERED",
+      "cases": [
+        "12.5 an address without a scheme becomes FetchError, not a crash",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "missing-status-accepted",
+      "outcome": "COVERED",
+      "cases": [
+        "12.6 an answer without an HTTP status becomes FetchError",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    },
+    {
+      "name": "empty-quote-accepted",
+      "outcome": "COVERED",
+      "cases": [
+        "12.7 an empty quote is not checked -> ERR",
+        "TOTAL: 80/81"
+      ],
+      "detail": "exit=1"
+    }
+  ]
+}
