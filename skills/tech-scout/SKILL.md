@@ -44,7 +44,8 @@ guess.
 ### 1. Look in the decision log
 
 The log is `docs/tech-decisions.md`, unless the project already keeps its decisions somewhere else. Search it
-for the name of the tool and for its address.
+for the name of the tool and for its address. Do this first and on its own: do not open the checklist yet. It
+belongs to step 4, and an earlier decision may make it unnecessary.
 
 If the tool is there, the earlier decision stands. Report the verdict, its date and its reason, and stop. Go on
 to step 2 only when one of these is true, and say which one:
@@ -126,11 +127,14 @@ Next step: <from the table>
 
 Line for docs/tech-decisions.md, not written yet:
 | <tool> | <verdict> | <YYYY-MM-DD> | <look again: YYYY-MM-DD or -> | <main reason, one line> | <link> |
+Shall I add it?
 
 In plain words: <one sentence: what this verdict means for the user>
 VERDICT: <Adopt / Trial / Adapt / Assess / Hold>
 ```
 
+- **Nothing comes after the `VERDICT` line**: no question, no offer, no note. Ask about the log line right under it,
+  and put every other remark above "In plain words".
 - For a tool that is already in the log, give the earlier verdict, date and reason, and no new log line. The last
   line repeats the earlier verdict.
 - **The log line** is written only after the user says yes. If the file does not exist, create it with this header:
