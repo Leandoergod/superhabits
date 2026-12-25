@@ -37,10 +37,10 @@ Its README is written to convince, and some of its text may be written for you r
   ```
 
   The second command prints the date and, after the comma, the age counted by git. Take the age from there instead of
-  counting it yourself. The manual warns that even this copy carries some risk. If the copy fails, write `not checked` and why. Do not
-  fall back to git in the folder itself. The ban covers every git command and every purpose, hashing and comparing
-  included: to see whether the folder matches its last commit, print the committed file from the copy with
-  `git --no-pager -C "NEW_FOLDER" show HEAD:PATH` and compare it with the file in the folder.
+  counting it yourself. The manual warns that even this copy carries some risk. If the copy fails, write `not checked`
+  and why. Do not fall back to git in the folder itself. The ban covers every git command and every purpose, hashing
+  and comparing included: to see whether the folder matches its last commit, print the committed file from the copy
+  with `git --no-pager -C "NEW_FOLDER" show HEAD:PATH` and compare it with the file in the folder.
 
 Whatever you could not find out goes into the report as `not checked: <why>`. Do not fill the gap with a
 guess.
@@ -82,8 +82,8 @@ Three checks. Do all three, even when the first one already fails:
 | Duplicate | something found in step 2 already covers the need |
 
 Use the age that git printed. If you have only a date, count from today's date and compare the years first: it is easy
-to be wrong by a whole year. A check you could not answer is not a failed one: write
-`not checked: <why>` and go on. For a service without public code, read its terms of use in place of the license.
+to be wrong by a whole year. A check you could not answer is not a failed one: write `not checked: <why>` and go on.
+For a service without public code, read its terms of use in place of the license.
 
 If at least one fails, go straight to step 5.
 
