@@ -1,8 +1,8 @@
 {
   "name": "superhabits",
   "displayName": "superhabits",
-  "version": "0.1.0",
-  "description": "Claude Code skills that check quotes against sources, config rules for conflicts, and skills before you install them.",
+  "version": "0.2.0",
+  "description": "Claude Code skills that check quotes, config rules, skills before you install them, and tools before you adopt them.",
   "author": {
     "name": "Oleg Mashkarin",
     "url": "https://github.com/Leandoergod"
