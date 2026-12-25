@@ -469,10 +469,33 @@ try:
     check("13.1 --help prints the five verdicts with their codes", rc_help == 0 and not missing,
           "rc=%s missing=%s" % (rc_help, missing))
 
-    # ---------------------------------------------- 14. THE PROCESS
+    # ---------------------------------------------- 14. BAD INPUT NEVER BORROWS THE CODE OF A VERDICT
+    # argparse exits with 2 on its own, and 2 means NORMALIZED here; a crash exits with 1 = NOT FOUND.
+    pair = ["-u", "https://ex.test/verbatim", "-q", Q_VERBATIM]
+    codes = [run(pair + extra)[0] for extra in (["--timeout", "abc"], ["--no-such-option"])]
+    codes.append(run(["-u", "https://ex.test/verbatim", "-q", "-word"])[0])
+    check("14.1 a wrong argument -> exit 3, not 2", codes == [3, 3, 3], "got %r" % (codes,))
+    os.environ["QUOTE_CLOSEST_MAX_KB"] = "abc"
+    try:
+        bad_env = attempt(load, "quote_check_bad_env")
+    finally:
+        del os.environ["QUOTE_CLOSEST_MAX_KB"]
+    if not isinstance(bad_env, str):
+        bad_env.fetch = fake_fetch               # a mutant without the check must not reach the network
+    rc_env, out_env = (bad_env, "") if isinstance(bad_env, str) else run(pair, bad_env)
+    check("14.2 QUOTE_CLOSEST_MAX_KB that is not a number -> ERR, exit 3",
+          rc_env == 3 and "QUOTE_CLOSEST_MAX_KB" in out_env, "rc=%s out=%r" % (rc_env, out_env))
+    rc_o, out_o = run(pair + ["-o", tsv])        # a file is in the place of the folder
+    check("14.3 -o that cannot be written -> ERR, exit 3", rc_o == 3 and "ERR" in out_o,
+          "rc=%s out=%r" % (rc_o, out_o))
+    unseen = [qc.check_pair("https://ex.test/verbatim", q)["verdict"] for q in ("\u200b", "\ufeff ")]
+    check("14.4 a quote of invisible characters is not checked -> ERR", unseen == ["ERR", "ERR"],
+          "got %r" % (unseen,))
+
+    # ---------------------------------------------- 15. THE PROCESS
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     proc = subprocess.run([sys.executable, SCRIPT], capture_output=True, env=env, timeout=60)
-    check("14.1 the process exit code is the code of main()", proc.returncode == 3,
+    check("15.1 the process exit code is the code of main()", proc.returncode == 3,
           "returncode=%s" % proc.returncode)
 finally:
     shutil.rmtree(tmp, ignore_errors=True)

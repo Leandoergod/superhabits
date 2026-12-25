@@ -184,7 +184,7 @@
    "replace": "                continue\n"},
   {"name": "pairs-file-error-exits-2",
    "anchor": "            print(\"ERR: --from-file: %s\" % e)\n            return EXIT_ERR\n",
-   "replace": "            ap.error(\"--from-file: %s\" % e)\n"},
+   "replace": "            print(\"ERR: --from-file: %s\" % e)\n            return EXIT_NORMALIZED\n"},
   {"name": "pairs-file-missing-not-caught",
    "anchor": "        except (OSError, ValueError) as e:\n",
    "replace": "        except ValueError as e:\n"},
@@ -217,5 +217,9 @@
    "replace": "    main(sys.argv[1:])\n"},
   {"name": "bad-address-crashes", "anchor": "    try:\n        req = urllib.request.Request(url, headers={\"User-Agent\": UA})\n", "replace": "    req = urllib.request.Request(url, headers={\"User-Agent\": UA})\n    try:\n"},
   {"name": "missing-status-accepted", "anchor": "    if status is None:", "replace": "    if False:"},
-  {"name": "empty-quote-accepted", "anchor": "    if not quote.strip():", "replace": "    if False:"}
+  {"name": "empty-quote-accepted", "anchor": "    if not any(c.isprintable() and not c.isspace() for c in quote):", "replace": "    if False:"},
+  {"name": "invisible-quote-accepted", "anchor": "    if not any(c.isprintable() and not c.isspace() for c in quote):", "replace": "    if not quote.strip():"},
+  {"name": "wrong-argument-exits-with-2", "anchor": "        self.exit(EXIT_ERR, \"ERR: %s\\n\" % message)", "replace": "        self.exit(2, \"ERR: %s\\n\" % message)"},
+  {"name": "environment-error-ignored", "anchor": "    if ENV_ERROR:", "replace": "    if False:"},
+  {"name": "write-error-crashes", "anchor": "        except OSError as e:                     # a crash would exit with 1", "replace": "        except KeyError as e:                     # a crash would exit with 1"}
 ]

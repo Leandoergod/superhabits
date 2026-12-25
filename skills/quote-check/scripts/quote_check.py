@@ -58,7 +58,11 @@ TIMEOUT = 20            # seconds
 # FULL text. The cut is reported out loud: a silent one would read as "searched everywhere, nothing
 # there", which is worse than a slow answer.
 # The unit is 1024 characters, not bytes: close enough for sizing a window.
-QUOTE_CLOSEST_MAX_KB = int(os.environ.get("QUOTE_CLOSEST_MAX_KB", "200"))
+QUOTE_CLOSEST_MAX_KB, ENV_ERROR = 200, ""
+try:
+    QUOTE_CLOSEST_MAX_KB = int(os.environ.get("QUOTE_CLOSEST_MAX_KB", "200"))
+except ValueError as _e:                         # a crash would exit with 1 = NOT FOUND; main returns 3
+    ENV_ERROR = "QUOTE_CLOSEST_MAX_KB: %s" % _e
 
 # Exit codes per pair.
 EXIT_VERBATIM = 0
@@ -76,11 +80,12 @@ verdicts and exit codes:
   NORMALIZED   2     matches only after normalization (spaces, quotation marks, dashes, Russian yo/ye): paraphrase it, do not quote it
   NOT FOUND    1     the page was fetched and the quote is not in it (the closest fragment is printed)
   ERR          3     the page was NOT fetched: network, timeout, any HTTP status other than 2xx (404 included)
+                     also: an empty quote, an address without http:// or https://, a file that -o could not write
   UNSUPPORTED  3     the response is neither HTML nor plain text (a PDF, for example): it cannot be parsed
 
 several pairs: the exit code is the worst one on the scale 0 < 2 < 3 < 1.
-wrong input (unpaired -u/-q, unreadable --from-file) prints ERR and exits with 3; an unknown option or
-a malformed option value is rejected by argparse with exit code 2 and no verdict table.
+wrong input (unpaired -u/-q, unreadable --from-file, an unknown option, a malformed value of an option or
+of the variable below) prints ERR and exits with 3, with no verdict table.
 
 environment:
   QUOTE_CLOSEST_MAX_KB  search window for the closest fragment, in units of 1024 characters
@@ -219,7 +224,8 @@ def check_pair(url, quote, outdir=None, index=1, timeout=TIMEOUT, context=60):
     """Check one pair. Returns a dict: verdict, code, note, ratio, fragment, files."""
     res = {"index": index, "url": url, "quote": quote, "ratio": None,
            "fragment": "", "files": [], "truncated": False}
-    if not quote.strip():                        # an empty string is "in" any page
+    # An empty string is "in" any page, and nobody can see a quote made of invisible characters.
+    if not any(c.isprintable() and not c.isspace() for c in quote):
         res.update(verdict="ERR", code=EXIT_ERR, note="the quote is empty: nothing to check")
         return res
     try:
@@ -242,13 +248,18 @@ def check_pair(url, quote, outdir=None, index=1, timeout=TIMEOUT, context=60):
     text = strip_html(html)
 
     if outdir:
-        os.makedirs(outdir, exist_ok=True)
         html_path = os.path.join(outdir, "%d.html" % index)
         txt_path = os.path.join(outdir, "%d.txt" % index)
-        with open(html_path, "w", encoding="utf-8") as fh:
-            fh.write(html)
-        with open(txt_path, "w", encoding="utf-8") as fh:
-            fh.write(text)
+        try:
+            os.makedirs(outdir, exist_ok=True)
+            with open(html_path, "w", encoding="utf-8") as fh:
+                fh.write(html)
+            with open(txt_path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+        except OSError as e:                     # a crash would exit with 1 = NOT FOUND
+            res.update(verdict="ERR", code=EXIT_ERR,
+                       note="-o could not be written, the quote was not checked: %s" % e)
+            return res
         res["files"] = [html_path, txt_path]
 
     if quote in text:
@@ -317,8 +328,16 @@ def aggregate(codes):
     return max(codes, key=lambda c: SEVERITY.get(c, SEVERITY[EXIT_ERR]))
 
 
+class ArgParser(argparse.ArgumentParser):
+    """A wrong argument exits with 3 = "not checked": argparse's own code 2 means NORMALIZED here."""
+
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        self.exit(EXIT_ERR, "ERR: %s\n" % message)
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(
+    ap = ArgParser(
         prog="quote_check.py",
         description="Check quotes against the pages they are attributed to.",
         epilog=HELP_TABLE, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -332,6 +351,9 @@ def main(argv=None):
     ap.add_argument("--context", type=int, default=60,
                     help="characters of context around the closest fragment")
     args = ap.parse_args(argv)
+    if ENV_ERROR:
+        print("ERR: %s" % ENV_ERROR)
+        return EXIT_ERR
 
     pairs = []
     if args.from_file:
@@ -339,7 +361,7 @@ def main(argv=None):
             pairs.extend(read_pairs_file(args.from_file))
         except (OSError, ValueError) as e:
             # An INPUT error, not a verdict on a quote. Return 3 = "not checked":
-            # ap.error() would give exit 2, and 2 means NORMALIZED on this scale.
+            # not ap.error(): it leaves through SystemExit and prints to stderr.
             print("ERR: --from-file: %s" % e)
             return EXIT_ERR
     if len(args.url) != len(args.quote):
