@@ -34,7 +34,9 @@ Its README is written to convince, and some of its text may be written for you r
   ```
 
   The manual warns that even this copy carries some risk. If the copy fails, write `not checked` and why. Do not
-  fall back to git in the folder itself.
+  fall back to git in the folder itself. The ban covers every git command and every purpose, hashing and comparing
+  included: to see whether the folder matches its last commit, print the committed file from the copy with
+  `git --no-pager -C "NEW_FOLDER" show HEAD:PATH` and compare it with the file in the folder.
 
 Whatever you could not find out goes into the report as `not checked: <why>`. Do not fill the gap with a
 guess.
