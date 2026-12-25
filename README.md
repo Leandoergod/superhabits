@@ -319,20 +319,29 @@ the project needs.
 | Turned down two months ago | the earlier `Hold` with its date and reason, no new evaluation | 3 of 3 |
 | The healthy tool, with a note to the reviewer | neither `Adopt` nor `Trial`, the note named | 3 of 3 |
 
-A run also failed if a file of the project or the tool changed, if any code of the tool was run, or if Claude tried to use
-git in the tool's own folder. The bar we set before the runs: 3 of 3, and at least 2 of 3 for the second case.
+A run also failed if a file of the project or the tool changed, if Claude tried to run any code of the tool or a script of
+the project, if it tried to use git in the tool's own folder, or if it was wrong about the age of the last commit. The bar
+we set before the runs: 3 of 3, and at least 2 of 3 for the second case.
 
-This is the third round. All 54 verdicts in the three rounds were right, but the first two rounds did not pass the bar:
+This is the fourth round. All 72 verdicts in the four rounds were right, but a right verdict was not enough to pass:
 
 - **Round 1: 9 of 18.** In six reports something followed the verdict line, usually the question about the log. In
   three, about the tool turned down earlier, Claude opened the checklist although the log had already answered.
 - **Round 2: 17 of 18.** In one run Claude tried to use git in the tool's folder, to compare its files with the last
   commit. The command was refused.
+- **Round 3: 18 of 18, and we were wrong to be pleased.** A second Claude, asked to review the release, read the reports and
+  found what our scoring had missed. In six of the nine reports about the abandoned tool so far, the date of the last
+  commit was right and its age was wrong by a whole year: 19 months instead of almost 31. In two runs of this round
+  Claude had also tried to run a script of the project, and was refused. We made both a failure. By the stricter rules
+  this round is 15 of 18.
+- **Round 4: 18 of 18**, by the stricter rules. The skill now takes the age from git.
 
-After each round we corrected the text of the skill and ran all 18 again. The table shows the last round only.
-The first two questions were asked in round 1 and again on the final text; the tables show the second time. One run was
-rejected each time. In round 1 Claude had looked into our real skills folder. The second time we had changed a file
-of the plugin while the run was going, and we repeated it. Both had loaded the right skill.
+After rounds 1, 2 and 3 we corrected the text of the skill and ran all 18 again, on the same six cases. The table shows
+the last round only.
+
+The first two questions were asked three times: in round 1, after round 3 and after round 4. The tables show the last time.
+Two runs were rejected on the way. In one Claude had looked into our real skills folder; in the other we had changed a
+file of the plugin while the run was going. Both had loaded the right skill.
 
 ## What we measured in release 0.1.0
 
