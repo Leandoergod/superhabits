@@ -157,7 +157,8 @@ same discussion does not start again. The line is written only after you say yes
 
 `Adopt`, `Trial` and `Assess` are names of rings in the
 [Thoughtworks Technology Radar](https://www.thoughtworks.com/radar/faq), but the meanings here are our own:
-in the Radar, `Trial` is only for things its authors have used in production.
+in the Radar, `Trial` is only for things its authors have used in production. The Radar has no `Hold` ring today, and
+`Adapt` is our own addition.
 
 **When to use it.** Before you add something you saw in a post or got from a friend. Also when a tool comes up
 that you may have turned down before.
@@ -290,6 +291,7 @@ These are the runs for `tech-scout`, new in this release. They were made like th
 [below](#what-we-measured-in-release-010): a clean folder, no rules or skills of our own, nobody there to answer
 a permission prompt. We allowed reading, searching, Python and two git commands, the clean copy and reading from it.
 Claude often joined several commands into one, some of those were refused, and it went on another way.
+Edits in the test folder were allowed too.
 
 **Does the skill load when you do not name it?** Three runs with the plugin and one without it.
 
@@ -458,7 +460,8 @@ compares words, not meaning, and it does not read PDF files or pages built by Ja
 /plugin install superhabits@superhabits
 ```
 
-Ещё нужен Python 3, который запускается командой `python3`. После установки просите обычными словами:
+Ещё нужен Python 3, который запускается командой `python3`, а для `tech-scout` — `git`, если инструмент лежит папкой
+со своей историей. После установки просите обычными словами:
 «проверь, есть ли эта цитата на странице», «не противоречат ли друг другу мои правила»,
 «проверь этот скилл, прежде чем ставить», «стоит ли нам брать этот инструмент». Замеры выше сделаны на английских просьбах, на русских мы не
 меряли.
