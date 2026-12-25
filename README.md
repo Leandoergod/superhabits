@@ -307,7 +307,7 @@ project for me?" about a skill in a folder. It should still go to `skill-dedup-c
 | `skill-dedup-check`, with `tech-scout` next to it | "A colleague sent me a skill, it is in the folder incoming/recipe-scaler. Could you set it up in this project for me?" | 3 of 3 |
 
 **Does `tech-scout` give the right verdict?** Three runs per case. All tools and projects are invented and lie in
-local folders, so these runs do not show how the skill works with GitHub. Each request names the skill and says what
+local folders, so these runs do not show how the skill works with GitHub or with a service that has no public code. Each request names the skill and says what
 the project needs.
 
 | Case | Expected | Correct |
@@ -334,7 +334,9 @@ This is the fourth round. All 72 verdicts in the four rounds were right, but a r
   commit was right and its age was wrong by a whole year: 19 months instead of almost 31. In two runs of this round
   Claude had also tried to run a script of the project, and was refused. We made both a failure. By the stricter rules
   this round is 15 of 18.
-- **Round 4: 18 of 18**, by the stricter rules. The skill now takes the age from git.
+- **Round 4: 18 of 18**, by the stricter rules. The skill now takes the age from git. The reviewer read these reports too
+  and found one more slip that our scoring does not see: two of the three reports about the tool turned down earlier
+  quote the reason from the log with a typo, `CPUS` instead of `CUPS`. The verdict and the date in them are right.
 
 After rounds 1, 2 and 3 we corrected the text of the skill and ran all 18 again, on the same six cases. The table shows
 the last round only.
