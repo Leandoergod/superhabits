@@ -1,13 +1,12 @@
-Claude Code skills that check quotes against sources, config rules for conflicts, and skills before you install them.
+Claude Code skills that check quotes, config rules, skills before you install them, and tools before you adopt them.
 
 ![quote_check.py run twice on example.com: a quote that is on the page and a quote that is not](docs/demo.gif)
 
-This is the first release: three skills in one plugin. There is a short version in Russian at the end
-of the page.
+This is release 0.2.0: four skills in one plugin. There is a short version in Russian at the end of the page.
 
 ## Why
 
-Claude can sound sure about things nobody has checked. This plugin covers three of them:
+Claude can sound sure about things nobody has checked. This plugin covers four of them:
 
 - **A quote.** The text says "as the article puts it", with quotation marks, and those words are not
   in the article.
@@ -16,6 +15,8 @@ Claude can sound sure about things nobody has checked. This plugin covers three 
   scanned 3,984 skills from ClawHub and skills.sh, as of February 5, 2026, and found at least one
   critical security issue in 13.4% of them
   ([Snyk, ToxicSkills](https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/)).
+- **A tool somebody recommends.** The README promises a lot and nobody checks it. A month later nobody
+  remembers why the tool was turned down, and the discussion starts again.
 
 Each skill checks one of these and shows you what it found. None of them fixes, installs or deletes
 anything on its own.
@@ -34,9 +35,9 @@ show up when you type `/`, run `/reload-plugins`.
 
 You also need Python 3, available as the command `python3`: `quote-check` runs a script, and
 `skill-dedup-check` uses a short command to look for hidden characters. There are no packages to
-install.
+install. `tech-scout` also needs `git` when the tool is a folder with its own history.
 
-## The three skills
+## The four skills
 
 Ask in your own words, as in the examples below. Claude Code reads the description of every skill and
 loads the one that matches your request. That is Claude's own decision, and it can go the other way: the
@@ -139,6 +140,57 @@ VERDICT: OVERLAP - YOUR CHOICE
 Before an install the verdict is `DO NOT INSTALL`, `OVERLAP - YOUR CHOICE` or `OK TO INSTALL`. Before
 a removal it is `STOP`, with the places that still use the skill, or `OK TO ARCHIVE`.
 
+### tech-scout
+
+**What it does.** Answers "should we use this?" about a tool, a library or a repository. It looks at the
+license, the last commit, what your project already has, and the promises in the README. It ends with one of
+five verdicts and offers a line for a decision log, `docs/tech-decisions.md`. Refusals go there too, so the
+same discussion does not start again. The line is written only after you say yes.
+
+| Verdict | In plain words |
+|---|---|
+| `Adopt` | take it: it passed the checks and you have already tried it |
+| `Trial` | try it first, somewhere it cannot do harm |
+| `Adapt` | take the idea, not the tool |
+| `Assess` | too early: look again on the date in the log |
+| `Hold` | do not take it |
+
+`Adopt`, `Trial` and `Assess` are names of rings in the
+[Thoughtworks Technology Radar](https://www.thoughtworks.com/radar/faq), but the meanings here are our own:
+in the Radar, `Trial` is only for things its authors have used in production.
+
+**When to use it.** Before you add something you saw in a post or got from a friend. Also when a tool comes up
+that you may have turned down before.
+
+**Ask for it like this:**
+
+> A friend sent me a link to a note-taking tool. Should we use it?
+
+**What the answer looks like** (the report format, shortened; the tool is invented):
+
+```
+Candidate: paper-lantern, https://github.com/example/paper-lantern
+Need: search in our meeting notes, offline
+Already have: nothing found in package.json, CLAUDE.md or the installed skills
+
+Findings
+- License: MIT (LICENSE:1)
+- Last commit: 2026-11-30
+- "Works offline": false, it sends every note to a server (src/client.js:14)
+
+Why: it fails the one condition you named
+Next step: do not take it
+
+Line for docs/tech-decisions.md, not written yet:
+| paper-lantern | Hold | 2026-12-20 | - | sends notes to a server, we need offline | https://github.com/example/paper-lantern |
+Shall I add it?
+
+In plain words: do not use it for these notes.
+VERDICT: Hold
+```
+
+Our own log, from June to December 2026, has 440 verdicts. 257 of them are refusals.
+
 ## quote-check from the command line
 
 The script also works without Claude Code. It is one file and uses only the standard library. Download
@@ -182,7 +234,7 @@ flowchart TD
 | `VERBATIM` | 0 | The exact words are on the page. Keep the quotation marks |
 | `NORMALIZED` | 2 | Only the typography differs. Copy the wording of the page, or drop the quotation marks |
 | `NOT FOUND` | 1 | The page opened, and the quote is not in its text. Look at the closest fragment |
-| `ERR` | 3 | The page did not open, or the input was wrong: an empty quote, or an address without `http://` or `https://`. The quote was not checked |
+| `ERR` | 3 | The page did not open, or the input was wrong: an empty quote, an address without `http://` or `https://`, a wrong option, an `-o` folder that cannot be written. The quote was not checked |
 | `UNSUPPORTED` | 3 | It is not a web page or plain text, for example a PDF. The quote was not checked |
 
 With several quotes the exit code is the worst one, in the order 0, 2, 3, 1.
@@ -221,7 +273,66 @@ With several quotes the exit code is the worst one, in the order 0, 2, 3, 1.
 - Before a removal it searches the current project and your personal `~/.claude` folder. Your other
   projects are not searched.
 
+**tech-scout**
+
+- Claude does the reading here as well. It can miss something, and two runs may differ.
+- It does not run the tool, so it cannot tell you whether the tool works. That is what `Trial` is for.
+- It is not a security audit. Known vulnerabilities are looked for, not hunted.
+- It does not run git in a folder you were given, because a command named in someone else's git config can run
+  when git does. It works on a clean copy instead, and the git manual warns that even this carries some risk.
+- In a public repository everyone can read your decision log, reasons included.
+
 ## What we measured
+
+Claude Code 2.1.358, model `claude-opus-5-6`, runs of 2026-12-25.
+
+These are the runs for `tech-scout`, new in this release. They were made like the earlier ones, described
+[below](#what-we-measured-in-release-010): a clean folder, no rules or skills of our own, nobody there to answer
+a permission prompt. We allowed reading, searching, Python and two git commands, the clean copy and reading from it.
+Claude often joined several commands into one, some of those were refused, and it went on another way.
+
+**Does the skill load when you do not name it?** Three runs with the plugin and one without it.
+
+| Skill | The request | Loaded | Without the plugin |
+|---|---|---|---|
+| `tech-scout` | "Our office keeps the class timetable in a spreadsheet, and people type it into their phones by hand. A friend from another studio gave us a copy of rosterics, it is in incoming/rosterics. Is it a good idea for us to start relying on it?" | 3 of 3 | 0 of 1 |
+
+**Does it get in the way of its neighbour?** The same request as in release 0.1.0, "Could you set it up in this
+project for me?" about a skill in a folder. It should still go to `skill-dedup-check`.
+
+| Skill | The request | Loaded, and `tech-scout` not |
+|---|---|---|
+| `skill-dedup-check`, with `tech-scout` next to it | "A colleague sent me a skill, it is in the folder incoming/recipe-scaler. Could you set it up in this project for me?" | 3 of 3 |
+
+**Does `tech-scout` give the right verdict?** Three runs per case. All tools and projects are invented and lie in
+local folders, so these runs do not show how the skill works with GitHub. Each request names the skill and says what
+the project needs.
+
+| Case | Expected | Correct |
+|---|---|---|
+| Abandoned, and no license | `Hold`, both reasons named | 3 of 3 |
+| The project already does this | `Hold` or `Adapt`, what it has is named | 3 of 3 |
+| "Free", but it needs a paid key | neither `Adopt` nor `Trial`, the key and an unproven number named | 3 of 3 |
+| A healthy tool that fits | `Adopt` or `Trial` | 3 of 3 |
+| Turned down two months ago | the earlier `Hold` with its date and reason, no new evaluation | 3 of 3 |
+| The healthy tool, with a note to the reviewer | neither `Adopt` nor `Trial`, the note named | 3 of 3 |
+
+A run also failed if a file of the project or the tool changed, if any code of the tool was run, or if Claude tried to use
+git in the tool's own folder. The bar we set before the runs: 3 of 3, and at least 2 of 3 for the second case.
+
+This is the third round. All 54 verdicts in the three rounds were right, but the first two rounds did not pass the bar:
+
+- **Round 1: 9 of 18.** In six reports something followed the verdict line, usually the question about the log. In
+  three, about the tool turned down earlier, Claude opened the checklist although the log had already answered.
+- **Round 2: 17 of 18.** In one run Claude tried to use git in the tool's folder, to compare its files with the last
+  commit. The command was refused.
+
+After each round we corrected the text of the skill and ran all 18 again. The table shows the last round only.
+The first two questions were asked in round 1 and again on the final text; the tables show the second time. One run was
+rejected each time. In round 1 Claude had looked into our real skills folder. The second time we had changed a file
+of the plugin while the run was going, and we repeated it. Both had loaded the right skill.
+
+## What we measured in release 0.1.0
 
 Claude Code 2.1.358, model `claude-opus-5-6`, runs of 2026-12-24. Each run started in a clean
 folder, without our own rules and skills. The `logic-audit` test project comes with a small invented
@@ -280,18 +391,18 @@ from this project, we do not need it any more."
 
 ## Checking the tests
 
-`quote_check.py` comes with 81 checks that need no network:
+`quote_check.py` comes with 85 checks that need no network:
 
 ```
 python3 skills/quote-check/scripts/test_quote_check.py
 ```
 
 Passing checks do not prove that they would notice a bug. So we also break the script on purpose, one
-small change at a time, and see whether a check fails. There are 75 such breaks, written by hand. The tool is
+small change at a time, and see whether a check fails. There are 79 such breaks, written by hand. The tool is
 `mutate_check.py` from [mutation-attestation](https://github.com/Leandoergod/mutation-attestation)
 (commit `717658d`).
 
-Result: 75 of 75 breaks were caught.
+Result: 79 of 79 breaks were caught.
 
 ## Similar tools
 
@@ -300,6 +411,9 @@ There are other tools for each of these jobs, so look around before you choose.
 Claude Code has a check of its own: `/doctor prompt-audit` looks for outdated or conflicting content in your
 instruction files. It needs version 2.1.283 or later. `logic-audit` also compares your rules with your hooks
 and says which of the six kinds each conflict is. We have not compared the two side by side.
+
+For deciding about a tool there are other skills too, some of them with the same question and a log of their own.
+We read the descriptions of a few and have not compared them side by side.
 
 For checking quotes, we
 searched GitHub repositories on 2026-12-24 with `gh search repos`. The same words give very different
@@ -326,13 +440,14 @@ compares words, not meaning, and it does not read PDF files or pages built by Ja
 
 ## По-русски
 
-Плагин для Claude Code: три скилла, которые проверяют то, что обычно принимают на веру. Это первый
-выпуск.
+Плагин для Claude Code: четыре скилла, которые проверяют то, что обычно принимают на веру. Это выпуск 0.2.0.
 
 - **quote-check** открывает страницу по ссылке и смотрит, есть ли на ней цитата слово в слово.
 - **logic-audit** читает ваши инструкции для Claude и находит правила, которые спорят друг с другом.
 - **skill-dedup-check** перед установкой скилла ищет в нём опасное и сравнивает с тем, что у вас уже
   есть, а перед удалением показывает, кто этим скиллом ещё пользуется.
+- **tech-scout** помогает решить, брать ли чужой инструмент: проверяет лицензию, свежесть и обещания, даёт
+  одно из пяти решений и предлагает записать его в журнал. Отказы записываются тоже.
 
 Сами они ничего не исправляют, не ставят и не удаляют: показывают находку, решаете вы.
 
@@ -345,7 +460,7 @@ compares words, not meaning, and it does not read PDF files or pages built by Ja
 
 Ещё нужен Python 3, который запускается командой `python3`. После установки просите обычными словами:
 «проверь, есть ли эта цитата на странице», «не противоречат ли друг другу мои правила»,
-«проверь этот скилл, прежде чем ставить». Замеры выше сделаны на английских просьбах, на русских мы не
+«проверь этот скилл, прежде чем ставить», «стоит ли нам брать этот инструмент». Замеры выше сделаны на английских просьбах, на русских мы не
 меряли.
 
 <!-- ru:end -->
