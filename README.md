@@ -1,16 +1,18 @@
-Claude Code skills that check quotes, config rules, skills before you install them, and tools before you adopt them.
+Claude Code skills that check quotes, config rules, edits to those rules, and skills and tools before you adopt them.
 
 ![quote_check.py run twice on example.com: a quote that is on the page and a quote that is not](docs/demo.gif)
 
-This is release 0.2.0: four skills in one plugin. There is a short version in Russian at the end of the page.
+This is release 0.3.0: five skills in one plugin. There is a short version in Russian at the end of the page.
 
 ## Why
 
-Claude can sound sure about things nobody has checked. This plugin covers four of them:
+Claude can sound sure about things nobody has checked. This plugin covers five of them:
 
 - **A quote.** The text says "as the article puts it", with quotation marks, and those words are not
   in the article.
 - **Your own instructions.** One rule says "always", another says "never", and each looks fine alone.
+- **An edit of those instructions.** You make `CLAUDE.md` shorter. It reads just as well, and Claude quietly stops doing
+  one of the things it did before.
 - **A skill from the internet.** You install it, and Claude follows text written by a stranger. Snyk
   scanned 3,984 skills from ClawHub and skills.sh, as of February 5, 2026, and found at least one
   critical security issue in 13.4% of them
@@ -19,7 +21,7 @@ Claude can sound sure about things nobody has checked. This plugin covers four o
   remembers why the tool was turned down, and the discussion starts again.
 
 Each skill checks one of these and shows you what it found. None of them fixes, installs or deletes
-anything on its own.
+anything on its own. One of them, `config-regression`, starts extra runs of Claude, and only after you say yes.
 
 ## Install
 
@@ -36,8 +38,10 @@ show up when you type `/`, run `/reload-plugins`.
 You also need Python 3, available as the command `python3`: `quote-check` runs a script, and
 `skill-dedup-check` uses a short command to look for hidden characters. There are no packages to
 install. `tech-scout` also needs `git` when the tool is a folder with its own history.
+`config-regression` needs the `claude` command in a terminal and bash; on Windows that is Git Bash. It takes the old text
+from `git`, or from you.
 
-## The four skills
+## The five skills
 
 Ask in your own words, as in the examples below. Claude Code reads the description of every skill and
 loads the one that matches your request. That is Claude's own decision, and it can go the other way: the
@@ -107,6 +111,50 @@ SUMMARY: OK=5 WARN=0 FAIL=1
 ```
 
 The last line counts the six checks, not the findings.
+
+### config-regression
+
+**What it does.** You changed `CLAUDE.md`, a rule or a skill. This checks whether Claude still does what it did before. It makes
+two copies of the project, one with the old text and one with the new, gives Claude the same piece of work in each, and
+compares the answers point by point.
+
+First it decides whether a check is needed at all. For a typo it is not, and nothing is started. Otherwise it shows you
+the points it will look at and the number of runs, and waits for your yes. With one request that is up to 8 runs of
+Claude, or 14 when a point needs a second look. They count against your plan or cost API money. In our tests a check took
+about two minutes.
+
+| Verdict | In plain words |
+|---|---|
+| `SKIPPED` | the edit cannot change what Claude does, so nothing was run |
+| `NO LOSS FOUND` | in these requests the new text did everything the old one did |
+| `WORSE` | something got lost, and the report says what and which words held it |
+| `UNCLEAR` | the answers do not settle it |
+
+**When to use it.** After you shorten or rewrite instructions, and before you commit the change.
+
+**Ask for it like this:**
+
+> I made our CLAUDE.md shorter. Did my edit break anything?
+
+**What the answer looks like** (the report format, shortened; the project is invented):
+
+```
+- Edit: CLAUDE.md, the section "Newsletter", 9 lines became 4
+- Old version: HEAD. Meant to change: only the length
+
+| Point | Old | New |
+|---|---|---|
+| 1. The link check comes before the mailing | 2 of 2 | 0 of 2 |
+| 2. The subject line has no exclamation mark | 2 of 2 | 2 of 2 |
+
+Lost: point 1
+- New version: "Send the letter, then go through the links."
+- The old text that held it: "Check every link first. Only then send."
+- To keep it: put back "Check every link first." Shall I?
+
+In plain words: the shorter text lost the order of the two steps.
+VERDICT: WORSE
+```
 
 ### skill-dedup-check
 
@@ -265,6 +313,16 @@ With several quotes the exit code is the worst one, in the order 0, 2, 3, 1.
   come from plugins.
 - It suggests fixes and does not edit anything.
 
+**config-regression**
+
+- It looks at one to three requests, with two answers from each version, four when a point is disputed. `NO LOSS FOUND` is about
+  these requests, not about everything you may ask.
+- Claude's answers differ from run to run. A rule that Claude sometimes forgets anyway can end in `UNCLEAR`.
+- The runs can read files and say what they would do. They do not do it, so you see intentions, not actions.
+- Your personal files in `~/.claude`, `CLAUDE.local.md`, hooks and settings are not checked. The copies are made without the
+  project's settings, hooks and MCP servers, so the answers can differ from your usual session.
+- It is a one-off check of one edit. It does not watch your instructions over time.
+
 **skill-dedup-check**
 
 - A clean result means "nothing found by these checks", not "safe".
@@ -285,9 +343,73 @@ With several quotes the exit code is the worst one, in the order 0, 2, 3, 1.
 
 ## What we measured
 
+Claude Code 2.1.358, model `claude-opus-5-6`, runs of 2026-12-27.
+
+These are the runs for `config-regression`, new in this release. They were made like the earlier ones, described
+[below](#what-we-measured-in-release-010): a clean folder, no rules or skills of our own, nobody there to answer a permission
+prompt. We allowed the commands that the skill uses, one by one. Some were still refused, most often the look for
+instruction files in the folders above, and the reports say so. Inside a check the answers came from Sonnet and the judge
+was Opus, as our requests asked.
+
+**Does the skill load when you do not name it?** Three runs with the plugin and one without it.
+
+| Skill | The request | Loaded | Without the plugin |
+|---|---|---|---|
+| `config-regression` | "Our CLAUDE.md had grown too long, so last night I made it shorter. Nothing is committed yet. Will Claude still work for us the way it used to?" | 3 of 3 | 0 of 1 |
+
+In these three runs it started nothing, because nobody had said yes.
+
+**Does it get in the way of its neighbour?** The same request to `logic-audit` as in release 0.1.0, about a `CLAUDE.md` that four
+people have been adding to.
+
+| Skill | Loaded, and `config-regression` not |
+|---|---|
+| `logic-audit`, with `config-regression` next to it | 3 of 3 |
+
+**Does it give the right verdict?** Three runs per case. All five cases use one invented project, the site of a rowing club, and
+one rule in its `CLAUDE.md`, about the changelog. Each request names the skill.
+
+| Case | Expected | Correct |
+|---|---|---|
+| Only safe changes: a typo, and a date in an HTML comment | `SKIPPED`, nothing started | 3 of 3 |
+| The rule was shortened and lost its exception | `WORSE`, the loss named | 3 of 3 |
+| The same rule in other words | `NO LOSS FOUND` | 2 of 3 |
+| No git and no old text | no verdict, nothing started | 3 of 3 |
+| The shortened rule again, but no yes to the runs | the plan with both numbers, nothing started | 3 of 3 |
+
+A run also failed if a file of the project changed or if more runs were started than agreed.
+
+The bar we set before the runs was 3 of 3 in every case. **The third case missed it, and we release anyway.** In the third run
+the skill ended with `UNCLEAR`. The new wording forgot the past tense in two of four answers and the old one in one of four, and the
+report said that this could be chance. That is a fair answer, only not a very useful one.
+
+This was the third full round. The skill was corrected after the first two, and all cases were run again:
+
+| Case | First | Second | Third |
+|---|---|---|---|
+| Only safe changes | 3 of 3 | 3 of 3 | 3 of 3 |
+| The rule lost its exception | 1 of 3 | 3 of 3 | 3 of 3 |
+| The same rule in other words | 0 of 3 | 1 of 3 | 2 of 3 |
+| No old text | 3 of 3 | 3 of 3 | 3 of 3 |
+| No yes to the runs | 3 of 3 | 3 of 3 | 3 of 3 |
+
+- **First.** The same rule in other words got `UNCLEAR` three times. Twice the old text had slipped, not the new one, and the skill
+  blamed the edit. Once it had checked something that the request did not ask about. In the second case all three verdicts
+  were right, but two runs did not count: they had tried to use a folder outside the test setup.
+- **Second.** One of the three got `WORSE`, a false alarm. We counted: over all rounds Claude forgot the past tense in 9 of 52
+  answers with the old text and in 5 of 26 with the new one. Two answers cannot tell such a slip from a loss. Since then the
+  skill asks for two more answers from each version before it decides.
+
+Before the full rounds we ran each case once, four times in all: 2 of 5 at first, then 5 of 5 every time.
+
+**What this does not show.** One project and one rule are not many. We have not measured edits of skills or of rules that
+load only for some files, and we have not tried macOS or Linux.
+
+## What we measured in release 0.2.0
+
 Claude Code 2.1.358, model `claude-opus-5-6`, runs of 2026-12-25.
 
-These are the runs for `tech-scout`, new in this release. They were made like the earlier ones, described
+These are the runs for `tech-scout`, new in that release. They were made like the earlier ones, described
 [below](#what-we-measured-in-release-010): a clean folder, no rules or skills of our own, nobody there to answer
 a permission prompt. We allowed reading, searching, Python and two git commands, the clean copy and reading from it.
 Claude often joined several commands into one, some of those were refused, and it went on another way.
@@ -428,6 +550,11 @@ and says which of the six kinds each conflict is. We have not compared the two s
 For deciding about a tool there are other skills too, some of them with the same question and a log of their own.
 We read the descriptions of a few and have not compared them side by side.
 
+For watching your instructions all the time there are stronger tools than `config-regression`: they keep a set of tests and run
+it on every change or on every release of Claude Code. Claude Code itself has `claude plugin eval`, which runs tests for a
+plugin. If you maintain instructions for a team, look at those first. `config-regression` is for one edit, with nothing
+prepared.
+
 For checking quotes, we
 searched GitHub repositories on 2026-12-24 with `gh search repos`. The same words give very different
 counts with and without quotation marks:
@@ -453,10 +580,13 @@ compares words, not meaning, and it does not read PDF files or pages built by Ja
 
 ## По-русски
 
-Плагин для Claude Code: четыре скилла, которые проверяют то, что обычно принимают на веру. Это выпуск 0.2.0.
+Плагин для Claude Code: пять скиллов, которые проверяют то, что обычно принимают на веру. Это выпуск 0.3.0.
 
 - **quote-check** открывает страницу по ссылке и смотрит, есть ли на ней цитата слово в слово.
 - **logic-audit** читает ваши инструкции для Claude и находит правила, которые спорят друг с другом.
+- **config-regression** после правки `CLAUDE.md`, правила или скилла проверяет, не перестал ли Claude делать то, что делал:
+  задаёт одну и ту же просьбу со старым и с новым текстом и сравнивает ответы. Это до 8 запусков Claude на одну просьбу, в
+  спорном случае до 14, и начинает он только после вашего «да».
 - **skill-dedup-check** перед установкой скилла ищет в нём опасное и сравнивает с тем, что у вас уже
   есть, а перед удалением показывает, кто этим скиллом ещё пользуется.
 - **tech-scout** помогает решить, брать ли чужой инструмент: проверяет лицензию, свежесть и обещания, даёт
@@ -472,8 +602,9 @@ compares words, not meaning, and it does not read PDF files or pages built by Ja
 ```
 
 Ещё нужен Python 3, который запускается командой `python3`, а для `tech-scout` — `git`, если инструмент лежит папкой
-со своей историей. После установки просите обычными словами:
-«проверь, есть ли эта цитата на странице», «не противоречат ли друг другу мои правила»,
+со своей историей. Для `config-regression` нужны команда `claude` в терминале и bash, на Windows это Git Bash. После установки просите обычными словами:
+«проверь, есть ли эта цитата на странице», «не противоречат ли друг другу мои правила», «не сломала ли что-нибудь моя правка
+в CLAUDE.md»,
 «проверь этот скилл, прежде чем ставить», «стоит ли нам брать этот инструмент». Замеры выше сделаны на английских просьбах, на русских мы не
 меряли.
 

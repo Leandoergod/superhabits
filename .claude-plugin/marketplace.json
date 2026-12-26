@@ -1,6 +1,6 @@
 {
   "name": "superhabits",
-  "description": "Claude Code skills that check quotes, config rules, skills before you install them, and tools before you adopt them.",
+  "description": "Claude Code skills that check quotes, config rules, edits to those rules, and skills and tools before you adopt them.",
   "owner": {
     "name": "Oleg Mashkarin"
   },
