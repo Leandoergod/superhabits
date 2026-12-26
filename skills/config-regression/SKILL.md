@@ -59,7 +59,9 @@ If all changes are safe, give the reason for each one and finish with `VERDICT: 
 Do this from the old text, before any run, so that the answers cannot influence it.
 
 - **Points**: short statements about an answer that are either true or false. "The link check comes before the
-  mailing", not "the answer is careful".
+  mailing", not "the answer is careful". Every good answer to the request has to show the point. If an answer can be right
+  and still say nothing about it, such as the name of the file a text belongs in, ask for it in the request or drop the
+  point.
 - **Meant to change**: what the user wanted to change. That is not a loss. If the request does not say, ask or
   write your assumption.
 - **Requests**: one to three ordinary pieces of work that the changed text is about. Do not mention the check or the
@@ -109,8 +111,12 @@ For every point and every answer the result is yes, no or unclear.
 ## The verdict
 
 A version **holds** a point when both of its answers are yes, and **does not hold** it when both are no. Anything else
-is unclear. A point that the old version does not hold says nothing about the edit: leave it out of the verdict and
-list it separately, because that instruction did not work before either.
+is unclear.
+
+Two kinds of points say nothing against the edit. Leave them out of the verdict and list them separately:
+
+- the old version does not hold the point: that instruction did not work before either;
+- the point is unclear in the old version and the new one holds it: it was shaky before the edit, and it is not worse now.
 
 Take the first line that fits:
 
@@ -119,7 +125,7 @@ Take the first line that fits:
 | 1 | every change is safe (step 2) | `SKIPPED` |
 | 2 | the control runs showed no difference, or a run gave no answer or was not allowed to start | `UNCLEAR` |
 | 3 | the old version holds a point and the new one does not | `WORSE` |
-| 4 | a point is unclear for either version, or the old version holds no point at all | `UNCLEAR` |
+| 4 | the old version holds a point and it is unclear in the new one; a point is unclear in the old version and the new one does not hold it for sure; or the old version holds no point at all | `UNCLEAR` |
 | 5 | the new version holds every point that the old one holds | `NO LOSS FOUND` |
 
 There is no verdict in exactly four cases: only files that are not covered were edited, there is no old text, there is
@@ -147,7 +153,7 @@ Lost: point 1
 - To keep it: put back "Check every link first." Shall I?
 
 The rest
-- Did not work before the edit either: none
+- Did not work or was shaky before the edit: none
 - Runs: 8 of 8, answers sonnet, judge opus
 - Differences from your usual session: hooks and settings were left out
 - Folder with the copies and answers: /tmp/tmp.Xa81kd
