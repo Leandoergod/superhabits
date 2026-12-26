@@ -46,8 +46,8 @@ Go through every change. Only these are safe:
 
 - a typo whose correction leaves the meaning alone;
 - formatting, when every instruction kept its exact words and its place in the order;
-- a change inside a block-level HTML comment in `CLAUDE.md`, outside code blocks, when not one word outside the
-  comments changed. Claude Code strips such comments before Claude sees the file.
+- a change inside a block-level HTML comment in `CLAUDE.md`, outside code blocks, when this change touches not one word
+  outside the comments. Claude Code strips such comments before Claude sees the file. Judge every other change separately.
 
 Everything else is risky: deleting, moving, rewording, renaming, a comment in `SKILL.md`. So is an instruction
 that the edit put inside a comment or took out of one: for Claude it disappeared or appeared. In doubt, it is risky.
