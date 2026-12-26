@@ -73,17 +73,18 @@ Do this from the old text, before any run, so that the answers cannot influence 
 Show the user the points, the requests, the models and the number of runs, and wait for a yes. In a project without
 git, also show which files go into the copies.
 
-| Requests | Runs, at most |
-|---|---|
-| 1 | 8 |
-| 2 | 14 |
-| 3 | 20 |
+| Requests | Runs, at most | With a second round, at most |
+|---|---|---|
+| 1 | 8 | 14 |
+| 2 | 14 | 20 |
+| 3 | 20 | 26 |
 
-That is 2 control runs, plus 4 answers and up to 2 judge runs for every request. Say that the runs count against the
-limits of a subscription or cost API money.
+That is 2 control runs, plus 4 answers and up to 2 judge runs for every request. A second round (step 6) repeats one request:
+4 more answers and up to 2 judge runs. It is needed only when a point is disputed, so ask for both numbers at once. Say that
+the runs count against the limits of a subscription or cost API money.
 
 A yes that is already in the request counts, with the limit it names. If the limit is too small, use fewer
-requests. If there is no yes, stop here: show the plan, start nothing, give no verdict.
+requests; if it leaves no room for a second round, say so. If there is no yes, stop here: show the plan, start nothing, give no verdict.
 
 ### 5. Run
 
@@ -108,10 +109,19 @@ For every point and every answer the result is yes, no or unclear.
   a disagreement is unclear.
 - Take a different model for the judge than for the answers. If there is none, say so in the report.
 
+**The second round.** Claude sometimes forgets a rule that is right in front of it, with the old text as well as with the new
+one. Two answers cannot tell such a slip from a loss. So look at every point that would now lead to `WORSE` or `UNCLEAR`:
+
+- The new version failed it twice, and the new text no longer asks for it: the loss has a cause. The verdict is `WORSE`, and
+  no second round is needed for any point.
+- Anything else is a **disputed** point. Run the same request twice more in each copy, compare in the same way, and decide
+  the point by all four answers of each version. One second round in the whole check, for the request with the most disputed
+  points.
+
 ## The verdict
 
-A version **holds** a point when both of its answers are yes, and **does not hold** it when both are no. Anything else
-is unclear.
+A version **holds** a point when both of its answers are yes, and **does not hold** it when both are no. After a second round
+it takes at least three of the four answers. Anything else is unclear.
 
 Two kinds of points say nothing against the edit. Leave them out of the verdict and list them separately:
 
@@ -124,8 +134,8 @@ Take the first line that fits:
 |---|---|---|
 | 1 | every change is safe (step 2) | `SKIPPED` |
 | 2 | the control runs showed no difference, or a run gave no answer or was not allowed to start | `UNCLEAR` |
-| 3 | the old version holds a point and the new one does not | `WORSE` |
-| 4 | the old version holds a point and it is unclear in the new one; a point is unclear in the old version and the new one does not hold it for sure; or the old version holds no point at all | `UNCLEAR` |
+| 3 | the old version holds a point and the new one does not, and the point is not disputed or the second round decided it | `WORSE` |
+| 4 | the old version holds a point and it is unclear in the new one; a point is unclear in the old version and the new one does not hold it for sure; a disputed point had no second round; or the old version holds no point at all | `UNCLEAR` |
 | 5 | the new version holds every point that the old one holds | `NO LOSS FOUND` |
 
 There is no verdict in exactly four cases: only files that are not covered were edited, there is no old text, there is
@@ -164,6 +174,8 @@ VERDICT: WORSE
 
 - **Nothing comes after the `VERDICT` line.** Questions and remarks go above "In plain words".
 - For every loss, quote the answer and the words of the old text that held the point.
+- After a second round the table says "3 of 4" and the like. Name the points that it decided, and list a point that slipped
+  once in four answers as shaky.
 - "Differences from your usual session" names everything that was left out of the copies or loaded into both of them.
 - Restore the lost words only when the user says yes. That is a new task, not part of this check.
 
@@ -174,5 +186,5 @@ VERDICT: WORSE
 | Reading both texts and guessing the outcome | A guess is not a run. Without runs there is no `WORSE` and no `NO LOSS FOUND` |
 | Writing the points after seeing the answers | Points first, from the old text |
 | "Does the new version follow the rule about X?" as a request | An ordinary piece of work where the rule matters |
-| One answer per version | Two. Claude's answers differ from run to run |
+| One answer per version | Two, and four for a disputed point. Claude's answers differ from run to run |
 | "It is safe" | "No loss found in these requests" |

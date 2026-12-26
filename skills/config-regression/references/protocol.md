@@ -177,5 +177,9 @@ former answer 4.
 cd "WORK" && claude -p --safe-mode --tools "" --no-session-persistence --model JUDGE_MODEL < "WORK/judge-1a.txt" > "WORK/out/judge-1a.txt"
 ```
 
+**The second round**, when the skill asks for one: the same request file, two more answers in each copy, `one-3`, `one-4`,
+`two-3`, `two-4`. The control runs are not repeated. If a judge is needed, write `WORK/judge-1c.txt` with these four answers in
+the order `one-3`, `two-3`, `two-4`, `one-4`, and `WORK/judge-1d.txt` in reverse order.
+
 `--safe-mode` starts Claude without your instructions, skills, hooks and MCP servers, so that the judge does not follow the
 very rules it is asked about.
