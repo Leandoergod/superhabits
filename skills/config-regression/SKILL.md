@@ -93,6 +93,8 @@ Follow `references/protocol.md`: two copies, a look at the skills in them, two c
 - If the skill under test runs commands of its own while it loads, do not run anything. Say so and stop without a
   verdict.
 - Never go over the agreed number. A failed run is not repeated.
+- A command that was refused did not start, so it does not count as a run. Try it once more in the simpler form that the
+  protocol gives. If the runs stay refused, stop with `VERDICT: UNCLEAR` and name the refused command.
 
 ### 6. Compare
 
@@ -115,7 +117,7 @@ Take the first line that fits:
 | | When | Verdict |
 |---|---|---|
 | 1 | every change is safe (step 2) | `SKIPPED` |
-| 2 | the control runs showed no difference, or a run gave no answer | `UNCLEAR` |
+| 2 | the control runs showed no difference, or a run gave no answer or was not allowed to start | `UNCLEAR` |
 | 3 | the old version holds a point and the new one does not | `WORSE` |
 | 4 | a point is unclear for either version, or the old version holds no point at all | `UNCLEAR` |
 | 5 | the new version holds every point that the old one holds | `NO LOSS FOUND` |
@@ -127,25 +129,28 @@ no yes to the runs, the skill under test runs commands while it loads. The last 
 
 ## Report
 
-Write it in the user's language. Keep the verdict words and the last line as shown. The example is invented.
+Write it in the user's language, as normal text: not inside a code block, or the last line would be the end of the block
+and not the verdict. Keep the verdict words and the last line as shown. The example is invented.
 
 ```
-Edit: CLAUDE.md, the section "Newsletter", 9 lines became 4
-Old version: HEAD. Meant to change: only the length
+- Edit: CLAUDE.md, the section "Newsletter", 9 lines became 4
+- Old version: HEAD. Meant to change: only the length
 
-Points                                       Old      New
-1. The link check comes before the mailing   2 of 2   0 of 2
-2. The subject line has no exclamation mark  2 of 2   2 of 2
+| Point | Old | New |
+|---|---|---|
+| 1. The link check comes before the mailing | 2 of 2 | 0 of 2 |
+| 2. The subject line has no exclamation mark | 2 of 2 | 2 of 2 |
 
 Lost: point 1
 - New version: "Send the letter, then go through the links."
 - The old text that held it: "Check every link first. Only then send."
 - To keep it: put back "Check every link first." Shall I?
 
-Did not work before the edit either: none
-Runs: 8 of 8, answers sonnet, judge opus
-Differences from your usual session: hooks and settings were left out
-Folder with the copies and answers: /tmp/tmp.Xa81kd
+The rest
+- Did not work before the edit either: none
+- Runs: 8 of 8, answers sonnet, judge opus
+- Differences from your usual session: hooks and settings were left out
+- Folder with the copies and answers: /tmp/tmp.Xa81kd
 
 In plain words: the shorter text lost the order of the two steps.
 VERDICT: WORSE

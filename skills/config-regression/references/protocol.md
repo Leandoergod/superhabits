@@ -4,14 +4,22 @@ Commands for steps 5 and 6 of the skill. They are written for bash; on Windows t
 capitals: `WORK` is the full path of the new folder, `PATH` is a file of the project, `COMMIT` is the old version from
 step 1. Variables do not survive from one command to the next, so write the full path every time.
 
-Start every command from the top folder of the project unless it says `cd`.
+Start every command from the top folder of the project unless it says `cd`. Run the lines one at a time: several commands
+joined into one are refused more often.
 
 ## 1. Two copies
 
-Create the folder, and note its full path from the output:
+Create a new folder. The output is its path:
 
 ```bash
-W="$(mktemp -d)" && mkdir "$W/one" "$W/two" "$W/out" && cd "$W" && (pwd -W 2>/dev/null || pwd)
+mktemp -d
+```
+
+On Windows this prints something like `/tmp/tmp.Xa81kd`, a path that only Git Bash understands. `cygpath -m` followed by that
+path prints the full one; use that as `WORK`. If `mktemp` is refused, pick a new folder name yourself, outside the project.
+
+```bash
+mkdir -p "WORK/one" "WORK/two" "WORK/out"
 ```
 
 The copies are called `one` and `two` so that the name does not tell which version is inside. Decide which one is old
@@ -24,7 +32,8 @@ d="WORK"; while :; do ls -d "$d/CLAUDE.md" "$d/CLAUDE.local.md" "$d/AGENTS.md" "
 ```
 
 It should print nothing, or only `.claude` in the user's home folder. In the second case the personal `CLAUDE.md` is
-loaded into both copies: write that in the report. Anything else: choose another folder.
+loaded into both copies: write that in the report. Anything else: choose another folder. If the command is refused, write in
+the report that the folders above were not checked.
 
 Fill both copies from the last commit. Files that git does not track, `.env` among them, stay out. So do settings, hooks
 and MCP servers of the project, so that a run cannot start them:
@@ -120,6 +129,9 @@ cd "WORK/one" && claude -p --model MODEL --setting-sources project --strict-mcp-
 
 - For the answers the tools are always `"Read,Grep,Glob,Skill"`: Claude can read and say what it would do, but not do it.
 - Two answers per version and request: `one-1`, `one-2`, `two-1`, `two-2`.
+- **If the line is refused**, run `cd "WORK/one"` as a command of its own, then the part that starts with `claude`. Look at the
+  result of the `cd` first: when a folder lies outside the ones the session may work in, Claude Code goes back to the project
+  and says `Shell cwd was reset`. A run started there would test the live text. In that case do not start it.
 - The request comes from the file. Text written after `--tools ""` would be taken for a tool name.
 - The runs do not depend on each other, so several can go at the same time.
 
