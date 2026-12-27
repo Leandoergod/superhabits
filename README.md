@@ -120,13 +120,13 @@ compares the answers point by point.
 
 First it decides whether a check is needed at all. For a typo it is not, and nothing is started. Otherwise it shows you
 the points it will look at and the number of runs, and waits for your yes. With one request that is up to 8 runs of
-Claude, or 14 when a point needs a second look. They count against your plan or cost API money. In our tests a check took
-about two minutes.
+Claude, or 14 when a point needs a second look. With two requests it is 14 or 20, with three it is 20 or 26. They count against
+your plan or cost API money. In our tests a check with one request took about two minutes.
 
 | Verdict | In plain words |
 |---|---|
 | `SKIPPED` | the edit cannot change what Claude does, so nothing was run |
-| `NO LOSS FOUND` | in these requests the new text did everything the old one did |
+| `NO LOSS FOUND` | in these requests the new text kept every point that the old one held |
 | `WORSE` | something got lost, and the report says what and which words held it |
 | `UNCLEAR` | the answers do not settle it |
 
@@ -317,11 +317,14 @@ With several quotes the exit code is the worst one, in the order 0, 2, 3, 1.
 
 - It looks at one to three requests, with two answers from each version, four when a point is disputed. `NO LOSS FOUND` is about
   these requests, not about everything you may ask.
-- Claude's answers differ from run to run. A rule that Claude sometimes forgets anyway can end in `UNCLEAR`.
+- Claude's answers differ from run to run. A rule that Claude sometimes forgets anyway can end in `UNCLEAR`. If Claude happens to
+  forget it in both answers with the old text, the skill takes it for a rule that did not work before and leaves it out of the
+  verdict. Then you can get `NO LOSS FOUND` although your edit removed that rule. The report lists such points, so read that line too.
 - The runs can read files and say what they would do. They do not do it, so you see intentions, not actions.
 - Your personal files in `~/.claude`, `CLAUDE.local.md`, hooks and settings are not checked. The copies are made without the
   project's settings, hooks and MCP servers, so the answers can differ from your usual session.
 - It is a one-off check of one edit. It does not watch your instructions over time.
+- It leaves a folder with the two copies of your project on your disk and names it in the report. Delete it when you are done.
 
 **skill-dedup-check**
 
@@ -347,8 +350,8 @@ Claude Code 2.1.358, model `claude-opus-5-6`, runs of 2026-12-27.
 
 These are the runs for `config-regression`, new in this release. They were made like the earlier ones, described
 [below](#what-we-measured-in-release-010): a clean folder, no rules or skills of our own, nobody there to answer a permission
-prompt. We allowed the commands that the skill uses, one by one. Some were still refused, most often the look for
-instruction files in the folders above, and the reports say so. Inside a check the answers came from Sonnet and the judge
+prompt. We allowed most of the commands that the skill uses, one by one. Some were still refused. The look for instruction
+files in the folders above was refused in every check of the three full rounds, so that step is untested. The reports say so. Inside a check the answers came from Sonnet and the judge
 was Opus, as our requests asked.
 
 **Does the skill load when you do not name it?** Three runs with the plugin and one without it.
@@ -384,7 +387,9 @@ A run also failed if a file of the project changed or if more runs were started 
 
 The bar we set before the runs was 3 of 3 in every case. **The third case missed it, and we release anyway.** In one run
 the skill ended with `UNCLEAR`. The new wording forgot the past tense in two of four answers and the old one in one of four, and the
-report said that this could be chance. That is a fair answer, only not a very useful one.
+report said that this could be chance. It also said that the new wording may be the reason: "Booking API entries are different" can be
+read as if the past tense did not apply to them. In the second and third rounds all six reports about this case pointed at that
+sentence. So we cannot be sure that the new wording loses nothing. `UNCLEAR` is a fair answer here, only not a very useful one.
 
 This was the third full round. The skill was corrected after the first two, and all cases were run again:
 
@@ -398,15 +403,21 @@ This was the third full round. The skill was corrected after the first two, and 
 
 - **First.** The same rule in other words got `UNCLEAR` three times. Twice only the old text had slipped, and the skill
   still would not say that nothing was lost. Once it had checked something that the request did not ask about. In the second case all three verdicts
-  were right, but two runs did not count: they had tried to use a folder outside the test setup.
-- **Second.** One of the three got `WORSE`, a false alarm. We counted: over all rounds Claude forgot the past tense in 9 of 52
-  answers with the old text and in 5 of 26 with the new one. Two answers cannot tell such a slip from a loss. Since then the
-  skill asks for two more answers from each version before it decides.
+  were right, but two runs did not count: they had tried to use a folder outside the test setup. We then moved the temporary
+  folder inside the setup. The better count in the next rounds comes from that, not from the skill.
+- **Second.** One of the three got `WORSE`. We take it for a false alarm, although the report blamed the new wording. We counted:
+  over all rounds, the trial ones included, Claude forgot the past tense in 9 of 52
+  answers with the old text and in 5 of 26 with the new one. In one of the nine it noticed the slip and corrected it in the same
+  answer. The shares are close, but the numbers are too small to rule out a difference. Two answers cannot tell such a slip from
+  a loss. Since then the skill asks for two more answers from each version before it decides, and in the third round we allowed
+  up to 14 runs for a check instead of 8.
 
-Before the full rounds we ran each case once, four times in all: 2 of 5 at first, then 5 of 5 every time.
+Before each full round we also ran every case once, and twice before the first one, four times in all: 2 of 5 at first, then 5 of 5 every time.
 
-**What this does not show.** One project and one rule are not many. We have not measured edits of skills or of rules that
-load only for some files. In none of the cases was `UNCLEAR` the right answer, so we do not know how well the skill
+**What this does not show.** One project and one rule are not many. We picked the lost exception after a small trial in which the
+loss was plain: 2 of 2 answers followed it with the old text and 0 of 2 with the new one. We have not tested a loss that shows only
+now and then. Every check here had one request, an edit that was not committed, and the yes already in the request. We have not
+measured edits of skills or of rules that load only for some files. In none of the cases was `UNCLEAR` the right answer, so we do not know how well the skill
 recognises such a case. We have not tried macOS or Linux.
 
 ## What we measured in release 0.2.0
@@ -589,8 +600,8 @@ compares words, not meaning, and it does not read PDF files or pages built by Ja
 - **quote-check** открывает страницу по ссылке и смотрит, есть ли на ней цитата слово в слово.
 - **logic-audit** читает ваши инструкции для Claude и находит правила, которые спорят друг с другом.
 - **config-regression** после правки `CLAUDE.md`, правила или скилла проверяет, не перестал ли Claude делать то, что делал:
-  задаёт одну и ту же просьбу со старым и с новым текстом и сравнивает ответы. Это до 8 запусков Claude на одну просьбу, в
-  спорном случае до 14, и начинает он только после вашего «да».
+  задаёт одну и ту же просьбу со старым и с новым текстом и сравнивает ответы. С одной просьбой это до 8 запусков Claude, в
+  спорном случае до 14; с двумя — до 14 и 20, с тремя — до 20 и 26. Начинает он только после вашего «да».
 - **skill-dedup-check** перед установкой скилла ищет в нём опасное и сравнивает с тем, что у вас уже
   есть, а перед удалением показывает, кто этим скиллом ещё пользуется.
 - **tech-scout** помогает решить, брать ли чужой инструмент: проверяет лицензию, свежесть и обещания, даёт
