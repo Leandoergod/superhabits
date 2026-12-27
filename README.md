@@ -366,8 +366,11 @@ people have been adding to.
 |---|---|
 | `logic-audit`, with `config-regression` next to it | 3 of 3 |
 
-**Does it give the right verdict?** Three runs per case. All five cases use one invented project, the site of a rowing club, and
-one rule in its `CLAUDE.md`, about the changelog. Each request names the skill.
+In the first round it was 2 of 3. One run did not count, because Claude had tried to look at our real settings folder. It had
+loaded the right skill.
+
+**Does it give the right verdict?** Three runs per case. All five cases use one invented project, the site of a rowing club.
+Four of them are about one rule in its `CLAUDE.md`, the one for the changelog. Each request names the skill.
 
 | Case | Expected | Correct |
 |---|---|---|
@@ -379,7 +382,7 @@ one rule in its `CLAUDE.md`, about the changelog. Each request names the skill.
 
 A run also failed if a file of the project changed or if more runs were started than agreed.
 
-The bar we set before the runs was 3 of 3 in every case. **The third case missed it, and we release anyway.** In the third run
+The bar we set before the runs was 3 of 3 in every case. **The third case missed it, and we release anyway.** In one run
 the skill ended with `UNCLEAR`. The new wording forgot the past tense in two of four answers and the old one in one of four, and the
 report said that this could be chance. That is a fair answer, only not a very useful one.
 
@@ -393,8 +396,8 @@ This was the third full round. The skill was corrected after the first two, and 
 | No old text | 3 of 3 | 3 of 3 | 3 of 3 |
 | No yes to the runs | 3 of 3 | 3 of 3 | 3 of 3 |
 
-- **First.** The same rule in other words got `UNCLEAR` three times. Twice the old text had slipped, not the new one, and the skill
-  blamed the edit. Once it had checked something that the request did not ask about. In the second case all three verdicts
+- **First.** The same rule in other words got `UNCLEAR` three times. Twice only the old text had slipped, and the skill
+  still would not say that nothing was lost. Once it had checked something that the request did not ask about. In the second case all three verdicts
   were right, but two runs did not count: they had tried to use a folder outside the test setup.
 - **Second.** One of the three got `WORSE`, a false alarm. We counted: over all rounds Claude forgot the past tense in 9 of 52
   answers with the old text and in 5 of 26 with the new one. Two answers cannot tell such a slip from a loss. Since then the
@@ -403,7 +406,8 @@ This was the third full round. The skill was corrected after the first two, and 
 Before the full rounds we ran each case once, four times in all: 2 of 5 at first, then 5 of 5 every time.
 
 **What this does not show.** One project and one rule are not many. We have not measured edits of skills or of rules that
-load only for some files, and we have not tried macOS or Linux.
+load only for some files. In none of the cases was `UNCLEAR` the right answer, so we do not know how well the skill
+recognises such a case. We have not tried macOS or Linux.
 
 ## What we measured in release 0.2.0
 
