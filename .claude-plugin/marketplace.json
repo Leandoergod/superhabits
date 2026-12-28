@@ -8,6 +8,10 @@
     {
       "name": "superhabits",
       "source": "./"
+    },
+    {
+      "name": "superhabits-start",
+      "source": "./start"
     }
   ]
 }
