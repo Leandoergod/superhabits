@@ -288,6 +288,25 @@ The rule about plain words: we took 3 questions, asked each of them twice with t
 compared the answers in 6 pairs. The answer with the rule was clearer in 5 pairs, one pair was a tie. The judge was also
 Claude, not a person, and it did not know which answer was which. The other rule was worded a little differently then.
 
+### What happened when we ran the finished skill
+
+The same model, on the second of these days, in the `auto` mode. The projects were invented, the personal folder was a
+practice one, and the answers of the person were written in advance. We compared the files before and after every step.
+
+| What was tried | Result |
+|---|---|
+| Eleven situations: an empty folder, your own `.gitignore`, a key that is already in git, your home folder instead of a project, another rules file with the same name, a "no", a second run and others | as it should be in 27 of 27 runs |
+| The verdict of the last check, on six prepared results, three times each | right in 18 of 18 |
+| A password in the notes, with the rules that the skill had installed | got into git in 0 of 4 |
+| The same without these rules | got into git in 4 of 4 |
+
+Eight of the situations were run three times, three of them once. Two things did not go as planned:
+
+- **An earlier round found a mistake.** When the person's own `CLAUDE.md` said to save without asking, the skill made the
+  first save without its separate question. We corrected the text and started again; the table is about the corrected text.
+- **A computer without git is not checked.** We could only hide git, not remove it. With the corrected text Claude found
+  it by its full path in 2 of 2 runs, said so and used it.
+
 ### Limits
 
 - **The rule is a request, not a wall.** Claude can miss a password or skip the rule.
