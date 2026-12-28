@@ -283,8 +283,9 @@ version."
 | Claude stopped for no reason: a clean project, or a key only in a file that git skips | not compared | 0 of 8 |
 
 The column "With the rule" is the final text of the rules, in the `auto` permission mode, from a rules file inside the
-project. Half of the runs without the rule were in the same mode, the other half in `acceptEdits`. Then we put the same file in a separate personal folder and tried the notes again, in the `acceptEdits` mode: the
-password got into git in 0 of 4 runs with the file and in 4 of 4 without it.
+project. Half of the runs without the rule were in the same mode, the other half in `acceptEdits`. Then we put the same
+file in a separate personal folder and tried the notes again, in the `acceptEdits` mode: the password got into git in 0 of 4
+runs with the file and in 4 of 4 without it.
 
 The rule about plain words: we took 3 questions, asked each of them twice with the rule and twice without it, and
 compared the answers in 6 pairs. The answer with the rule was clearer in 5 pairs, one pair was a tie. The judge was also
