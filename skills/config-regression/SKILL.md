@@ -13,7 +13,8 @@ compared point by point.
 you write goes into one new folder outside the project. Leave that folder in place and name it in the report.
 
 **Do not compare the two versions with subagents.** A subagent gets the `CLAUDE.md` files and rules that this
-session has loaded, so both sides would see the live version. Every run here is a separate `claude -p`.
+session has loaded, so both sides would see the live version. The few kinds that skip these files would see neither.
+Every run here is a separate `claude -p`.
 
 The commands are in `references/protocol.md` in this skill's folder. Read it before step 5.
 
@@ -22,8 +23,9 @@ The commands are in `references/protocol.md` in this skill's folder. Read it bef
 Files of the project: `CLAUDE.md` (also in subfolders), files it pulls in with `@` from inside the project,
 `.claude/rules/`, `.claude/skills/`.
 
-Not covered, and named in the report if they were edited: anything in `~/.claude/`, `CLAUDE.local.md`, files
-outside the project, hooks, `settings.json`. If nothing else was edited, say so and stop: no runs, no verdict.
+Not covered, and named in the report if they were edited: anything in `~/.claude/`, `CLAUDE.local.md`, `AGENTS.md`, files
+outside the project, `.claude/commands/`, `.claude/agents/`, hooks, `settings.json`. If nothing else was edited, say so and
+stop: no runs, no verdict.
 
 ## Six steps
 
@@ -110,13 +112,16 @@ For every point and every answer the result is yes, no or unclear.
 - Take a different model for the judge than for the answers. If there is none, say so in the report.
 
 **The second round.** Claude sometimes forgets a rule that is right in front of it, with the old text as well as with the new
-one. Two answers cannot tell such a slip from a loss. So look at every point that would now lead to `WORSE` or `UNCLEAR`:
+one. Two answers cannot tell such a slip from a loss. So look at every point that would now lead to `WORSE` or `UNCLEAR`, and at
+every point that both versions failed twice:
 
-- The new version failed it twice, and the new text no longer asks for it: the loss has a cause. The verdict is `WORSE`, and
-  no second round is needed for any point.
+- The old version held it. The new version failed it twice, and the new text no longer asks for it: the loss has a cause. The
+  verdict is `WORSE`, and no second round is needed for any point.
+- Both versions failed it twice. If the edit took its words out, the point is **disputed**: two slips in a row happen with the old
+  text too, and then a real loss would stay out of the verdict. If the words are still there, the point needs no second round.
 - Anything else is a **disputed** point. Run the same request twice more in each copy, compare in the same way, and decide
-  the point by all four answers of each version. One second round in the whole check, for the request with the most disputed
-  points.
+  every point of that request, the undisputed ones too, by all four answers of each version. One second round in the whole
+  check, for the request with the most disputed points.
 
 ## The verdict
 

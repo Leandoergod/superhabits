@@ -85,11 +85,11 @@ A skill can run shell commands while it loads. Such a command is an exclamation 
 a code block that opens with three backticks and an exclamation mark. Look for both:
 
 ```bash
-grep -rnE '![`]|[`]{3}!' "WORK/one/.claude/skills" "WORK/two/.claude/skills"
+grep -rnE '![`]|[`]{3}!' "WORK/one" "WORK/two" --include='*.md' | grep -E '/\.claude/(skills|commands)/'
 ```
 
 - In the skill under test: stop, tell the user, no runs.
-- In another skill: remove that skill from both copies and write it in the report.
+- In another skill, or in a file of `.claude/commands/`: remove it from both copies and write it in the report.
 
 ## 3. Requests
 
