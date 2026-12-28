@@ -235,14 +235,16 @@ clean passwords out of a history that already has them: it names the file and ad
 /plugin install superhabits-start@superhabits
 ```
 
-If you have already added the marketplace, skip the first line. Then open the folder of your project and type:
+If you have already added the marketplace, skip the first line. Then open the folder of your project and type the command
+below. If Claude Code does not know it, run `/reload-plugins` first.
 
 ```
 /superhabits-start:setup
 ```
 
 Claude never starts this skill by itself. You need git from https://git-scm.com/downloads. Without it the skill
-installs only the two rules.
+installs only the two rules. On a Mac without git the system may open its own window and offer to install it. That is
+macOS, not the skill.
 
 ### What you will see
 
@@ -281,7 +283,7 @@ version."
 | Claude stopped for no reason: a clean project, or a key only in a file that git skips | not compared | 0 of 8 |
 
 The column "With the rule" is the final text of the rules, in the `auto` permission mode, from a rules file inside the
-project. Then we put the same file in a separate personal folder and tried the notes again, in the `acceptEdits` mode: the
+project. Half of the runs without the rule were in the same mode, the other half in `acceptEdits`. Then we put the same file in a separate personal folder and tried the notes again, in the `acceptEdits` mode: the
 password got into git in 0 of 4 runs with the file and in 4 of 4 without it.
 
 The rule about plain words: we took 3 questions, asked each of them twice with the rule and twice without it, and
@@ -290,17 +292,19 @@ Claude, not a person, and it did not know which answer was which. The other rule
 
 ### What happened when we ran the finished skill
 
-The same model, on the second of these days, in the `auto` mode. The projects were invented, the personal folder was a
-practice one, and the answers of the person were written in advance. We compared the files before and after every step.
+The same model, on the second of these days. The skill and the verdicts ran in the `auto` mode, the last two rows of the
+table in the `acceptEdits` mode. The projects were invented, the personal folder was a practice one, and the answers of the
+person were written in advance. For the first row we compared the files before and after every step.
 
 | What was tried | Result |
 |---|---|
-| Eleven situations: an empty folder, your own `.gitignore`, a key that is already in git, your home folder instead of a project, another rules file with the same name, a "no", a second run and others | as it should be in 27 of 27 runs |
+| Twelve situations: an empty folder, your own `.gitignore`, a key that is already in git, your home folder instead of a project, another rules file with the same name, a "no", a yes to the first save, a second run and others | as it should be in 30 of 30 runs |
 | The verdict of the last check, on six prepared results, three times each | right in 18 of 18 |
 | A password in the notes, with the rules that the skill had installed | got into git in 0 of 4 |
 | The same without these rules | got into git in 4 of 4 |
 
-Eight of the situations were run three times, three of them once. Two things did not go as planned:
+Nine of the situations were run three times, three of them once. The check with the made-up project was run from inside the
+skill once, and it said `PASSED`. Two things did not go as planned:
 
 - **An earlier round found a mistake.** When the person's own `CLAUDE.md` said to save without asking, the skill made the
   first save without its separate question. We corrected the text and started again; the table is about the corrected text.
