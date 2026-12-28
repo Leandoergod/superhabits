@@ -235,8 +235,9 @@ clean passwords out of a history that already has them: it names the file and ad
 /plugin install superhabits-start@superhabits
 ```
 
-If you have already added the marketplace, skip the first line. Then open the folder of your project and type the command
-below. If Claude Code does not know it, run `/reload-plugins` first.
+If you added the marketplace earlier, run `/plugin marketplace update superhabits` instead of the first line: without it
+Claude Code does not see the new plugin. Then open the folder of your project and type the command below. If
+Claude Code does not know it, run `/reload-plugins` first.
 
 ```
 /superhabits-start:setup
@@ -624,6 +625,8 @@ compares words, not meaning, and it does not read PDF files or pages built by Ja
 /plugin install superhabits-start@superhabits
 /superhabits-start:setup
 ```
+
+Если вы добавляли этот каталог раньше, вместо первой строки выполните `/plugin marketplace update superhabits`.
 
 <!-- ru:end -->
 
