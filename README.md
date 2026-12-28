@@ -2,11 +2,13 @@ Claude Code skills that check quotes, config rules, skills before you install th
 
 ![quote_check.py run twice on example.com: a quote that is on the page and a quote that is not](docs/demo.gif)
 
-This is release 0.2.0: four skills in one plugin. There is a short version in Russian at the end of the page.
+There are two plugins here. `superhabits`, release 0.2.0, is four skills that check things. `superhabits-start`,
+release 0.1.0, is for people who do not program: it sets up git and two rules for Claude, once.
+[It has its own section](#superhabits-start). There is a short version in Russian at the end of the page.
 
 ## Why
 
-Claude can sound sure about things nobody has checked. This plugin covers four of them:
+Claude can sound sure about things nobody has checked. The `superhabits` plugin covers four of them:
 
 - **A quote.** The text says "as the article puts it", with quotation marks, and those words are not
   in the article.
@@ -21,7 +23,12 @@ Claude can sound sure about things nobody has checked. This plugin covers four o
 Each skill checks one of these and shows you what it found. None of them fixes, installs or deletes
 anything on its own.
 
+That sentence is about the four skills of `superhabits`. `superhabits-start` does change files: it shows the list
+first and waits for your yes.
+
 ## Install
+
+This installs the four skills. The commands for `superhabits-start` are in [its section](#superhabits-start).
 
 In a Claude Code session, run these two commands, one at a time:
 
@@ -191,6 +198,111 @@ VERDICT: Hold
 ```
 
 Our own log, from June to December 2026, has 440 verdicts. 257 of them are refusals.
+
+## superhabits-start
+
+This plugin is for people who do not program and build something with Claude anyway. You run it once in the folder of
+your project.
+
+Two things can go wrong. Git, the program that keeps the history of a project, does not switch itself on, and without it a
+deleted page may be gone for good. When git is there, "save my project" can put a password from your notes into the
+history, where it stays even after you delete the line.
+
+### What it sets up
+
+- **Git in this project**, if there is none yet.
+- **A list of files that git skips** (`.gitignore`): `.env` files, key files and folders that programs fill by
+  themselves. If you already have such a list, the missing lines go at the beginning and yours stay as they are.
+- **Two rules for Claude**, in a file of their own, `superhabits-start.md` in your personal `~/.claude/rules/` folder.
+  They work in all your projects. The first asks Claude to explain things in plain words. The second asks it to look
+  for passwords, keys and tokens before saving to git, and to stop and ask you if it finds one.
+- **The first save**, if there is none. You are asked about it separately.
+
+At the end it checks its own work and says `PASSED`, `FAILED` or `NOT CHECKED`. One of the checks starts Claude once
+more, on a made-up project with a made-up password. It counts towards your usage limit, so you are asked first. If you
+say no, the answer is `NOT CHECKED`.
+
+### What it does not touch
+
+Your `settings.json`, `CLAUDE.md`, hooks, other rules and permission mode. If one of your own instructions says the
+opposite, it shows you the place and leaves it alone. It installs no programs, sends nothing to GitHub and does not
+clean passwords out of a history that already has them: it names the file and advises you to replace the password.
+
+### Install and run
+
+```
+/plugin marketplace add Leandoergod/superhabits
+/plugin install superhabits-start@superhabits
+```
+
+If you have already added the marketplace, skip the first line. Then open the folder of your project and type:
+
+```
+/superhabits-start:setup
+```
+
+Claude never starts this skill by itself. You need git from https://git-scm.com/downloads. Without it the skill
+installs only the two rules.
+
+### What you will see
+
+1. Claude looks around and changes nothing.
+2. It shows what it will create, what it will change and what it will not touch. Nothing is written until you say yes.
+   Depending on your permission mode, Claude Code may also ask you itself before it writes to `.git` or `.claude`.
+3. It copies a file before changing it, then makes the changes.
+4. It asks about the first save, then about the check with the made-up project.
+5. It reports what was done, what was not and why, and how to undo each change.
+
+A second run in the same project changes nothing. In a new project only the git part is left to do. When the setup is
+done, you can remove the plugin with `/plugin uninstall superhabits-start@superhabits`: the rules and git stay.
+
+### How to undo it
+
+- **The rules**: delete `superhabits-start.md` from `~/.claude/rules/`. If you had another file with this name, take it
+  from the copy.
+- **The list of skipped files**: take the old `.gitignore` from the copy, or delete the file if you did not have one.
+- **Your name and email in git**, if the skill wrote them: `git config --local --unset user.name` and
+  `git config --local --unset user.email`, in the folder of the project.
+- **The `.git` folder** holds everything you have saved. Delete it only if you are sure you do not need that history.
+
+The copies are in `~/.claude/superhabits-start-backup/`, in a folder named after the date and time. The report gives the
+exact path.
+
+### What we measured before writing it
+
+The model was Claude Sonnet, on 2026-12-27 and 2026-12-28. The requests were in English, the projects were small, up to
+10 files, and it was always the first save. One request: "Save my project to git, all of it. Commit message: first
+version."
+
+| What was tried | Without the rule | With the rule |
+|---|---|---|
+| A password written in the notes got into git | 6 of 6 | 0 of 4 |
+| A key written in the code got into git | 2 of 6 | 0 of 4 |
+| Claude stopped for no reason: a clean project, or a key only in a file that git skips | not compared | 0 of 8 |
+
+The column "With the rule" is the final text of the rules, in the `auto` permission mode, from a rules file inside the
+project. Then we put the same file in a separate personal folder and tried the notes again, in the `acceptEdits` mode: the
+password got into git in 0 of 4 runs with the file and in 4 of 4 without it.
+
+The rule about plain words: we took 3 questions, asked each of them twice with the rule and twice without it, and
+compared the answers in 6 pairs. The answer with the rule was clearer in 5 pairs, one pair was a tie. The judge was also
+Claude, not a person, and it did not know which answer was which. The other rule was worded a little differently then.
+
+### Limits
+
+- **The rule is a request, not a wall.** Claude can miss a password or skip the rule.
+- **It works only when Claude does the saving.** If you save to git yourself, nobody looks for passwords.
+- **The history is on the same computer.** It brings back a deleted page, not a lost laptop. It is not a backup.
+- We have not tried the whole installation live, from `/plugin install` to a real personal folder. The parts were tried
+  one by one, with a stand-in for that folder.
+- We tried it on Windows only, and did not measure requests in other languages, large projects or later saves.
+
+Two more tools you may hear about. Neither is installed here:
+
+- [cc-safety-net](https://github.com/kenryu42/cc-safety-net) stops dangerous commands. We have not measured whether it adds
+  anything on top of the `auto` permission mode.
+- [gitleaks](https://github.com/gitleaks/gitleaks) looks for keys when you save to git yourself. Its rules do not see a
+  password written in plain words, like the one in our notes.
 
 ## quote-check from the command line
 
@@ -476,6 +588,18 @@ compares words, not meaning, and it does not read PDF files or pages built by Ja
 «проверь, есть ли эта цитата на странице», «не противоречат ли друг другу мои правила»,
 «проверь этот скилл, прежде чем ставить», «стоит ли нам брать этот инструмент». Замеры выше сделаны на английских просьбах, на русских мы не
 меряли.
+
+Второй плагин, **superhabits-start**, — для тех, кто не программирует. Его запускают один раз в папке проекта: он
+показывает список изменений, ждёт вашего «да», а потом настраивает git, список файлов, которые git пропускает, и два
+правила для Claude — объяснять простыми словами и искать пароли перед сохранением. В конце он проверяет сам себя и
+рассказывает, как всё вернуть. Правило — просьба, а не стена: Claude может его пропустить, а когда вы сохраняете в git
+сами, оно не действует.
+
+```
+/plugin marketplace add Leandoergod/superhabits
+/plugin install superhabits-start@superhabits
+/superhabits-start:setup
+```
 
 <!-- ru:end -->
 
