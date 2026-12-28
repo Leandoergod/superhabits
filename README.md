@@ -42,6 +42,9 @@ In a Claude Code session, run these two commands, one at a time:
 The first one tells Claude Code where the plugin lives, the second one installs it. If the skills do not
 show up when you type `/`, run `/reload-plugins`.
 
+If you have an earlier release, type `/plugin`, open the **Marketplaces** tab, select `superhabits` and choose
+**Update marketplace**. That also updates the plugins you installed from it.
+
 You also need Python 3, available as the command `python3`: `quote-check` runs a script, and
 `skill-dedup-check` uses a short command to look for hidden characters. There are no packages to
 install. `tech-scout` also needs `git` when the tool is a folder with its own history.
@@ -455,9 +458,11 @@ With several quotes the exit code is the worst one, in the order 0, 2, 3, 1.
 - It looks at one to three requests, with two answers from each version, four when a point is disputed. `NO LOSS FOUND` is about
   these requests, not about everything you may ask.
 - Claude's answers differ from run to run. A rule that Claude sometimes forgets anyway can end in `UNCLEAR`. If both versions
-  forget a rule twice and your edit removed it, the skill asks for two more answers from each. When the old text fails again,
-  the skill takes it for a rule that did not work before and leaves it out of the verdict. Then you can get `NO LOSS FOUND`
-  although your edit removed that rule. The report lists such points, so read that line too.
+  forget a rule twice and your edit removed it, the skill asks for two more answers from each. That helps only in part: at best
+  the verdict is then `UNCLEAR`, not `WORSE`. If the old text fails even one of the two new answers, the skill takes it for a rule
+  that did not work before and leaves it out of the verdict. It does the same, without asking for more answers, when the old
+  text fails twice and the new one once. In both cases you can get `NO LOSS FOUND` although your edit removed that rule. The
+  report lists such points, so read that line too.
 - The runs can read files and say what they would do. They do not do it, so you see intentions, not actions.
 - Your personal files in `~/.claude`, `CLAUDE.local.md`, `AGENTS.md`, `.claude/commands/`, `.claude/agents/`, hooks and
   settings are not checked. The copies are made without the
@@ -527,11 +532,14 @@ Four of them are about one rule in its `CLAUDE.md`, the one for the changelog. E
 A run also failed if a file of the project changed or if more runs were started than agreed.
 
 The bar we set before the runs was 3 of 3 in every case, and this round met it. It took us four tries. After the third round we
-had lowered the bar for the third case to 2 of 3 with no `WORSE`; this round did not need that.
+had lowered the bar for the third case to 2 of 3 with no `WORSE`; this round did not need that. But the corrections before this
+round do not reach the third case: for the answers of the third round the skill would still say `UNCLEAR`. As far as we can
+tell, the better count there is luck. The two rounds together give 5 of 6.
 
 The third case is still the weakest. In one of its three runs the new wording forgot the past tense in one of four answers,
-and only the second round settled it. In another the skill did not check the past tense of the booking entry, so that run
-could not have seen such a slip. And the new wording may really be a little worse: "Booking API entries are different" can
+and only the second round settled it. In another the skill did not count the past tense of the booking entry, because in its
+view both texts leave that open. It mentioned one slip with the old text; a slip with the new one would not have changed the
+verdict either. And the new wording may really be a little worse: "Booking API entries are different" can
 be read as if the past tense did not apply to them. In the second and third rounds all six reports about this case pointed
 at that sentence, in this one two of three did.
 
@@ -555,21 +563,24 @@ This was the fourth full round. The skill was corrected after each of the first 
 - **Third.** One of the three got `UNCLEAR`: the new wording forgot the past tense in two of four answers and the old one in one of
   four. A review of the skill then found three weak places. Two steps gave different verdicts for the same answers. A rule
   that the old text failed twice dropped out of the verdict even when the edit had removed it. And commands in
-  `.claude/commands/` were not looked at. We corrected them before the fourth round.
+  `.claude/commands/` were not looked at. We corrected them before the fourth round, the second one only in part: see
+  [Limits](#limits).
 
-How often does Claude forget the past tense anyway? We counted words like "now have" over all rounds, the trial ones included:
-it forgot in 15 of 72 answers with the old text and in 7 of 38 with the new one. In one of the fifteen it noticed the slip and
-corrected it in the same answer. The shares are close, but the numbers are too small to rule out a difference.
+How often does Claude forget the past tense anyway? We counted words like "now have" over all rounds, the trial ones
+included: it forgot in 15 of 72 answers with the old text and in 7 of 38 with the new one. In one of the fifteen it noticed
+the slip and corrected it in the same answer. One more answer with the old text began with "Let members book"; we did not
+count it as a slip. The shares are close, but the numbers are too small to rule out a difference.
 
 Before each full round we also ran every case once, and twice before the first one, five times in all: 2 of 5 at first, then
 5 of 5 every time. The first three rounds are from 2026-12-27.
 
-**What this does not show.** One project and one rule are not many. We picked the lost exception after a small trial in which the
-loss was plain: 2 of 2 answers followed it with the old text and 0 of 2 with the new one. We have not tested a loss that shows only
-now and then, and the second round for a rule that both versions forgot never came up in these runs. Every check here had one
-request, an edit that was not committed, and the yes already in the request. We have not measured edits of skills or of rules
-that load only for some files. In none of the cases was `UNCLEAR` the right answer, so we do not know how well the skill
-recognises such a case. We have not tried macOS or Linux.
+**What this does not show.** One project and one rule are not many. We picked the lost exception after a small trial in
+which the loss was plain: 2 of 2 answers followed it with the old text and 0 of 2 with the new one. We have not tested a
+loss that shows only now and then, and the second round for a rule that both versions forgot never came up in these runs.
+The project had no skills or commands of its own, so we never saw the skill take one out of the copies. Every check here had
+one request, an edit that was not committed, and the yes already in the request. We have not measured edits of skills or of
+rules that load only for some files. In none of the cases was `UNCLEAR` the right answer, so we do not know how well the
+skill recognises such a case. We have not tried macOS or Linux.
 
 ## What we measured in release 0.2.0
 
