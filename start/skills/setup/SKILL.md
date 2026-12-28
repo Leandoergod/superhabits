@@ -99,8 +99,9 @@ command. Do not retype it. Then compare the two files byte for byte.
 ## 5. The first save
 
 Only if the repository has no commit yet and the git steps were not skipped. Explain that git can bring back only what
-was saved at least once, and ask whether to save the project now. If there are commits already, do not save anything:
-say that this step was not needed.
+was saved at least once, and ask whether to save the project now. **This question is always separate:** the first save is
+never part of the list in step 2, and an instruction of the person such as "commit without asking" does not answer it.
+If there are commits already, do not save anything: say that this step was not needed.
 
 After a yes, follow the new rule yourself, because this session has not loaded it: list the files that would be saved,
 read them, and look for passwords, keys and tokens, also the ones written in plain words. If you find one, do not
