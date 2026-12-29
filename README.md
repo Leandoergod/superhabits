@@ -1,10 +1,13 @@
 Claude Code skills that check quotes, config rules, edits to those rules, and skills and tools before you adopt them.
 
+<img src="docs/icon.svg" width="140" alt="The superhabits icon: a letter S with two small eyes and a red cape">
+
 ![quote_check.py run twice on example.com: a quote that is on the page and a quote that is not](docs/demo.gif)
 
 There are two plugins here. `superhabits`, release 0.3.1, is five skills that check things. `superhabits-start`,
 release 0.1.1, is for people who do not program: it sets up git and two rules for Claude, once.
 [It has its own section](#superhabits-start). There is a short version in Russian at the end of the page.
+This is an independent project. It is not affiliated with Anthropic.
 
 ## Why
 
@@ -788,6 +791,7 @@ compares words, not meaning, and it does not read PDF files or pages built by Ja
   одно из пяти решений и предлагает записать его в журнал. Отказы записываются тоже.
 
 Сами они ничего не исправляют, не ставят и не удаляют: показывают находку, решаете вы.
+Это независимый проект, он не связан с Anthropic.
 
 Чтобы установить плагин, откройте Claude Code и введите по очереди две команды:
 

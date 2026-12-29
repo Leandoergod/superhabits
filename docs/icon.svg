@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img">
+<title>superhabits</title>
+<rect width="1024" height="1024" fill="#D97757"/>
+<g transform="translate(56 0)">
+<path d="M290 492 L-10 540 L76 640 L10 760 L150 756 L290 600 Z" fill="#C4201C"/>
+<path d="M290 536 L76 640 L10 760 L150 756 L290 600 Z" fill="#8E1512"/>
+<path d="M752 200 H436 A152 152 0 0 0 436 504 H752 Z" fill="#FAF9F5"/>
+<path d="M272 520 H588 A152 152 0 0 1 588 824 H272 Z" fill="#F2C9B8"/>
+<rect x="462" y="292" width="50" height="112" fill="#1B1512"/>
+<rect x="622" y="292" width="50" height="112" fill="#1B1512"/>
+<rect x="258" y="486" width="508" height="52" rx="26" fill="#C4201C"/>
+</g>
+</svg>
