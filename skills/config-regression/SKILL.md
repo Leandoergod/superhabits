@@ -113,22 +113,25 @@ For every point and every answer the result is yes, no or unclear.
 
 **The second round.** Claude sometimes forgets a rule that is right in front of it, with the old text as well as with the new
 one. Two answers cannot tell such a slip from a loss. So look at every point that would now lead to `WORSE` or `UNCLEAR`, and at
-every point that both versions failed twice:
+every point that the old version failed twice while at least one answer of the new version is not a yes:
 
 - The old version held it. The new version failed it twice, and the new text no longer asks for it: the loss has a cause. The
   verdict is `WORSE`, and no second round is needed for any point.
-- Both versions failed it twice. If the edit took its words out, the point is **disputed**: two slips in a row happen with the old
-  text too, and then a real loss would stay out of the verdict. If the words are still there, the point needs no second round.
+- The old version failed it twice, and at least one answer of the new version is not a yes. If the new text no longer asks for
+  it, the point is **disputed**: two slips in a row happen with the old text too, and then a real loss would stay out of the
+  verdict. If the new text still asks for it, even in other words, the point needs no second round.
 - Anything else is a **disputed** point. Run the same request twice more in each copy, compare in the same way, and decide
   every point of that request, the undisputed ones too, by all four answers of each version. One second round in the whole
-  check, for the request with the most disputed points.
+  check, for the request with the most disputed points that have a yes from the old version: only these can still end in
+  `WORSE`. If there are none, take the request with the most disputed points.
 
 ## The verdict
 
 A version **holds** a point when both of its answers are yes, and **does not hold** it when both are no. After a second round
 it takes at least three of the four answers. Anything else is unclear.
 
-Two kinds of points say nothing against the edit. Leave them out of the verdict and list them separately:
+Two kinds of points say nothing against the edit, unless the point is disputed and had no second round. Leave them out of the
+verdict and list them separately:
 
 - the old version does not hold the point: that instruction did not work before either;
 - the point is unclear in the old version and the new one holds it: it was shaky before the edit, and it is not worse now.

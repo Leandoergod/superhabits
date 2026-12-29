@@ -457,12 +457,12 @@ With several quotes the exit code is the worst one, in the order 0, 2, 3, 1.
 
 - It looks at one to three requests, with two answers from each version, four when a point is disputed. `NO LOSS FOUND` is about
   these requests, not about everything you may ask.
-- Claude's answers differ from run to run. A rule that Claude sometimes forgets anyway can end in `UNCLEAR`. If both versions
-  forget a rule twice and your edit removed it, the skill asks for two more answers from each. That helps only in part: at best
-  the verdict is then `UNCLEAR`, not `WORSE`. If the old text fails even one of the two new answers, the skill takes it for a rule
-  that did not work before and leaves it out of the verdict. It does the same, without asking for more answers, when the old
-  text fails twice and the new one once. In both cases you can get `NO LOSS FOUND` although your edit removed that rule. The
-  report lists such points, so read that line too.
+- Claude's answers differ from run to run. A rule that Claude sometimes forgets anyway can end in `UNCLEAR`.
+- You can get `NO LOSS FOUND` although your edit removed a rule, if Claude often forgot that rule with the old text too. When the
+  old text fails in at least three of four answers, the skill takes it for a rule that did not work before and leaves it out of
+  the verdict. So if both first answers fail, one more failure is enough. Without it the strongest verdict is `UNCLEAR`, never
+  `WORSE`. It is `UNCLEAR` too if your limit leaves no room for the two extra answers.
+  The report lists such points, so read that line too.
 - The runs can read files and say what they would do. They do not do it, so you see intentions, not actions.
 - Your personal files in `~/.claude`, `CLAUDE.local.md`, `AGENTS.md`, `.claude/commands/`, `.claude/agents/`, hooks and
   settings are not checked. The copies are made without the
