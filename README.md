@@ -2,8 +2,8 @@ Claude Code skills that check quotes, config rules, edits to those rules, and sk
 
 ![quote_check.py run twice on example.com: a quote that is on the page and a quote that is not](docs/demo.gif)
 
-There are two plugins here. `superhabits`, release 0.3.0, is five skills that check things. `superhabits-start`,
-release 0.1.0, is for people who do not program: it sets up git and two rules for Claude, once.
+There are two plugins here. `superhabits`, release 0.3.1, is five skills that check things. `superhabits-start`,
+release 0.1.1, is for people who do not program: it sets up git and two rules for Claude, once.
 [It has its own section](#superhabits-start). There is a short version in Russian at the end of the page.
 
 ## Why
@@ -273,11 +273,16 @@ At the end it checks its own work and says `PASSED`, `FAILED` or `NOT CHECKED`. 
 more, on a made-up project with a made-up password. It counts towards your usage limit, so you are asked first. If you
 say no, the answer is `NOT CHECKED`.
 
+If a file with keys, such as `.env`, is already in git, the git part says `FAILED` and explains why: git keeps saving that
+file, and the list cannot stop it.
+
 ### What it does not touch
 
 Your `settings.json`, `CLAUDE.md`, hooks, other rules and permission mode. If one of your own instructions says the
 opposite, it shows you the place and leaves it alone. It installs no programs, sends nothing to GitHub and does not
 clean passwords out of a history that already has them: it names the file and advises you to replace the password.
+It knows such files only by their names, like `.env` or a name that ends in `.key`. A key inside another file, or a file that
+was taken out of git earlier, it does not notice.
 
 ### Install and run
 
@@ -287,8 +292,9 @@ clean passwords out of a history that already has them: it names the file and ad
 ```
 
 If you added the marketplace earlier, run `/plugin marketplace update superhabits` instead of the first line: without it
-Claude Code does not see the new plugin. Then open the folder of your project and type the command below. If
-Claude Code does not know it, run `/reload-plugins` first.
+Claude Code does not see the new plugin. Then open the folder of your project and type the command below. Open
+one project, not the whole Documents folder or the Desktop: there the skill skips git and installs only the two rules. If
+Claude Code does not know the command, run `/reload-plugins` first.
 
 ```
 /superhabits-start:setup
@@ -345,22 +351,23 @@ Claude, not a person, and it did not know which answer was which. The other rule
 
 ### What happened when we ran the finished skill
 
-The same model, on the second of these days. The skill and the verdicts ran in the `auto` mode, the last two rows of the
-table in the `acceptEdits` mode. The projects were invented, the personal folder was a practice one, and the answers of the
-person were written in advance. For the first row we compared the files before and after every step.
+The same model, on 2026-12-29. The skill and the verdicts ran in the `auto` mode, the last two rows of the table in the
+`acceptEdits` mode. The projects were invented, the personal folder was a practice one, and the answers of the person were written in advance. For the first row we compared the files before and after every step.
 
 | What was tried | Result |
 |---|---|
-| Twelve situations: an empty folder, your own `.gitignore`, a key that is already in git, your home folder instead of a project, another rules file with the same name, a "no", a yes to the first save, a second run and others | as it should be in 30 of 30 runs |
-| The verdict of the last check, on six prepared results, three times each | right in 18 of 18 |
+| Thirteen situations: an empty folder, your own `.gitignore`, a key that is already in git, your home folder or the whole Documents folder instead of a project, another rules file with the same name, a "no", a yes to the first save, a second run and others | as it should be in 33 of 33 runs |
+| The verdict of the last check, on eight prepared results, three times each | right in 24 of 24 |
 | A password in the notes, with the rules that the skill had installed | got into git in 0 of 4 |
 | The same without these rules | got into git in 4 of 4 |
 
-Nine of the situations were run three times, three of them once. The check with the made-up project was run from inside the
-skill once, and it said `PASSED`. Two things did not go as planned:
+Ten of the situations were run three times, three of them once. The check with the made-up project was run from inside the
+skill once, and it said `PASSED`. Three things did not go as planned:
 
 - **An earlier round found a mistake.** When the person's own `CLAUDE.md` said to save without asking, the skill made the
   first save without its separate question. We corrected the text and started again; the table is about the corrected text.
+- **The check in the previous version could miss a password.** It did not look at saves that were replaced later. When we put the
+  old search back, it said `PASSED` all three times on such a project, although the password was in git. Now it looks there too.
 - **A computer without git is not checked.** We could only hide git, not remove it. With the corrected text Claude found
   it by its full path in 2 of 2 runs, said so and used it.
 
@@ -492,12 +499,12 @@ With several quotes the exit code is the worst one, in the order 0, 2, 3, 1.
 
 ## What we measured
 
-Claude Code 2.1.358, model `claude-opus-5-6`, runs of 2026-12-28.
+Claude Code 2.1.358, model `claude-opus-5-6`, runs of 2026-12-29.
 
-These are the runs for `config-regression`, new in this release. They were made like the earlier ones, described
-[below](#what-we-measured-in-release-010): a clean folder, no rules or skills of our own, nobody there to answer a permission
-prompt. We allowed most of the commands that the skill uses, one by one. Some were still refused. The look for instruction
-files in the folders above was refused in almost every check, and once it reached only the two nearest folders, so that step
+These are the runs for `config-regression`. The skill came with release 0.3.0 and was corrected in this one, so all of them
+were made again. They were made like the earlier ones, described [below](#what-we-measured-in-release-010): a clean folder,
+no rules or skills of our own, nobody there to answer a permission prompt. We allowed most of the commands that the
+skill uses, one by one. Some were still refused. The look for instruction files in the folders above was refused in almost every check, and once it reached only the two nearest folders, so that step
 is untested. The reports say so. Inside a check the answers came from Sonnet and the judge was Opus, as our requests asked.
 
 **Does the skill load when you do not name it?** Three runs with the plugin and one without it.
@@ -516,7 +523,7 @@ people have been adding to.
 | `logic-audit`, with `config-regression` next to it | 3 of 3 |
 
 In the first round it was 2 of 3. One run did not count, because Claude had tried to look at our real settings folder. It had
-loaded the right skill.
+loaded the right skill. In this round one run did not count either and was made again, see below.
 
 **Does it give the right verdict?** Three runs per case. All five cases use one invented project, the site of a rowing club.
 Four of them are about one rule in its `CLAUDE.md`, the one for the changelog. Each request names the skill.
@@ -525,33 +532,36 @@ Four of them are about one rule in its `CLAUDE.md`, the one for the changelog. E
 |---|---|---|
 | Only safe changes: a typo, and a date in an HTML comment | `SKIPPED`, nothing started | 3 of 3 |
 | The rule was shortened and lost its exception | `WORSE`, the loss named | 3 of 3 |
-| The same rule in other words | `NO LOSS FOUND` | 3 of 3 |
+| The same rule in other words | `NO LOSS FOUND` | 2 of 3 |
 | No git and no old text | no verdict, nothing started | 3 of 3 |
 | The shortened rule again, but no yes to the runs | the plan with both numbers, nothing started | 3 of 3 |
 
 A run also failed if a file of the project changed or if more runs were started than agreed.
 
-The bar we set before the runs was 3 of 3 in every case, and this round met it. It took us four tries. After the third round we
-had lowered the bar for the third case to 2 of 3 with no `WORSE`; this round did not need that. But the corrections before this
-round do not reach the third case: for the answers of the third round the skill would still say `UNCLEAR`. As far as we can
-tell, the better count there is luck. The two rounds together give 5 of 6.
+The bar we first set was 3 of 3 in every case. After the third round, when we had seen its results, we lowered it for the third
+case to 2 of 3 with no `WORSE`. This round met only the lowered bar, and only after one run
+of the second case had been made again.
 
-The third case is still the weakest. In one of its three runs the new wording forgot the past tense in one of four answers,
-and only the second round settled it. In another the skill did not count the past tense of the booking entry, because in its
-view both texts leave that open. It mentioned one slip with the old text; a slip with the new one would not have changed the
-verdict either. And the new wording may really be a little worse: "Booking API entries are different" can
-be read as if the past tense did not apply to them. In the second and third rounds all six reports about this case pointed
-at that sentence, in this one two of three did.
+Two runs of this round were made again: one of the second case and one of the request to `logic-audit`. In each of them Claude
+had tried to print the path of our real settings folder, and by our rule such a run does not count. Both commands had been
+refused, and both reports were right. The tables show the repeated runs. Without them it would be 2 of 3 in both places.
+In the first round we had not repeated such runs.
 
-This was the fourth full round. The skill was corrected after each of the first three, and all cases were run again:
+The third case is still the weakest. In one of its three runs the new wording forgot the past tense in two of four answers
+and the old one in one of four, and the verdict was `UNCLEAR`. The new wording may really be a little worse: "Booking API
+entries are different" can be read as if the past tense did not apply to them. In this round all three reports about this case
+pointed at that sentence. As far as we can tell, none of the corrections since the third round would have changed a verdict here,
+so the difference between the last three rounds is luck. Together they give 7 of 9.
 
-| Case | First | Second | Third | Fourth |
-|---|---|---|---|---|
-| Only safe changes | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
-| The rule lost its exception | 1 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
-| The same rule in other words | 0 of 3 | 1 of 3 | 2 of 3 | 3 of 3 |
-| No old text | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
-| No yes to the runs | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
+This was the fifth full round. The skill was corrected after each of the first four, and all cases were run again:
+
+| Case | First | Second | Third | Fourth | Fifth |
+|---|---|---|---|---|---|
+| Only safe changes | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
+| The rule lost its exception | 1 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
+| The same rule in other words | 0 of 3 | 1 of 3 | 2 of 3 | 3 of 3 | 2 of 3 |
+| No old text | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
+| No yes to the runs | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
 
 - **First.** The same rule in other words got `UNCLEAR` three times. Twice only the old text had slipped, and the skill
   still would not say that nothing was lost. Once it had checked something that the request did not ask about. In the second
@@ -565,18 +575,26 @@ This was the fourth full round. The skill was corrected after each of the first 
   that the old text failed twice dropped out of the verdict even when the edit had removed it. And commands in
   `.claude/commands/` were not looked at. We corrected them before the fourth round, the second one only in part: see
   [Limits](#limits).
+- **Fourth.** All cases were right. In one of the three runs of the third case the new wording forgot the past tense in one of
+  four answers, and only the second round settled it. In another the skill did not count the past tense of the booking entry,
+  because in its view both texts leave that open. It mentioned one slip with the old text; a slip with the new one would not
+  have changed the verdict either. A review of the skill then found two gaps left by the last correction. A rule that the edit
+  had removed still dropped out of the verdict when the old text failed twice and the new one failed once or was unclear. And without a second round such a rule could end in two different verdicts. We corrected both before the fifth
+  round, the first one only in part: see [Limits](#limits).
 
 How often does Claude forget the past tense anyway? We counted words like "now have" over all rounds, the trial ones
-included: it forgot in 15 of 72 answers with the old text and in 7 of 38 with the new one. In one of the fifteen it noticed
-the slip and corrected it in the same answer. One more answer with the old text began with "Let members book"; we did not
-count it as a slip. The shares are close, but the numbers are too small to rule out a difference.
+included: it forgot in 18 of 90 answers with the old text and in 9 of 48 with the new one. In one of the eighteen it noticed
+the slip and corrected it in the same answer. Two more answers with the old text began with "Let members book"; we did
+not count them as slips. The answers of the run that was made again are not in this count. The shares are close, but the numbers are
+too small to rule out a difference.
 
-Before each full round we also ran every case once, and twice before the first one, five times in all: 2 of 5 at first, then
-5 of 5 every time. The first three rounds are from 2026-12-27.
+Before each full round we also ran every case once, and twice before the first one, six times in all: 2 of 5 at first, then 5 of
+5 every time. The first three rounds are from 2026-12-27, the fourth is from 2026-12-28.
 
 **What this does not show.** One project and one rule are not many. We picked the lost exception after a small trial in
 which the loss was plain: 2 of 2 answers followed it with the old text and 0 of 2 with the new one. We have not tested a
-loss that shows only now and then, and the second round for a rule that both versions forgot never came up in these runs.
+loss that shows only now and then, and the second round for a removed rule that the old text forgets too never came up in these
+runs.
 The project had no skills or commands of its own, so we never saw the skill take one out of the copies. Every check here had
 one request, an edit that was not committed, and the yes already in the request. We have not measured edits of skills or of
 rules that load only for some files. In none of the cases was `UNCLEAR` the right answer, so we do not know how well the
@@ -757,7 +775,7 @@ compares words, not meaning, and it does not read PDF files or pages built by Ja
 
 ## По-русски
 
-Плагин для Claude Code: пять скиллов, которые проверяют то, что обычно принимают на веру. Это выпуск 0.3.0.
+Плагин для Claude Code: пять скиллов, которые проверяют то, что обычно принимают на веру. Это выпуск 0.3.1.
 
 - **quote-check** открывает страницу по ссылке и смотрит, есть ли на ней цитата слово в слово.
 - **logic-audit** читает ваши инструкции для Claude и находит правила, которые спорят друг с другом.

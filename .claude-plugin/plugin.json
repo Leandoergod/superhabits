@@ -1,7 +1,7 @@
 {
   "name": "superhabits",
   "displayName": "superhabits",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Claude Code skills that check quotes, config rules, edits to those rules, and skills and tools before you adopt them.",
   "author": {
     "name": "Oleg Mashkarin",
